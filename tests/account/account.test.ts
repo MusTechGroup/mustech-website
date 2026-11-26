@@ -1,0 +1,531 @@
+// Server piece tests: node --test (Node 24 strips the types). Run with `npm run test:account`.
+
+import { afterEach, beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+
+import { onRequest } from "../../functions/api/account/[[route]].ts";
+import { demoDeps, depsFor, resetDemoWorld } from "../../functions/api/account/_lib/deps.ts";
+import { DEMO_CODE, DEMO_PASSWORD } from "../../functions/api/account/_lib/demo.ts";
+import { handle } from "../../functions/api/account/_lib/routes.ts";
+import { networkOf } from "../../functions/api/account/_lib/network.ts";
+import { safeCode, safePayload } from "../../functions/api/account/_lib/report.ts";
+import { makeWorkerRpc } from "../../functions/api/account/_lib/supabase.ts";
+import type { Deps } from "../../functions/api/account/_lib/types.ts";
+
+const ORIGIN = "https://mustechgroup.com";
+const IP = "203.0.113.45";
+
+function req(path: string, opts: { method?: string; body?: unknown; csrf?: boolean; origin?: string | null; cookie?: string; ip?: string } = {}) {
+  const headers = new Headers();
+  const method = opts.method ?? (opts.body === undefined ? "GET" : "POST");
+  if (method === "POST") {
+    if (opts.csrf !== false) headers.set("X-Requested-With", "mustech-account");
+    if (opts.origin !== null) headers.set("Origin", opts.origin ?? ORIGIN);
+    headers.set("Content-Type", "application/json");
+  }
+  headers.set("CF-Connecting-IP", opts.ip ?? IP);
+  headers.set("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36");
+  if (opts.cookie) headers.set("Cookie", opts.cookie);
+  return new Request(`${ORIGIN}/api/account/${path}`, {
+    method,
+    headers,
+    body: opts.body === undefined ? (method === "POST" ? "" : undefined) : JSON.stringify(opts.body),
+  });
+}
+
+function cookiesOf(res: Response): string[] {
+  return res.headers.getSetCookie();
+}
+
+/** Turns Set-Cookie lines into a Cookie header, as a browser would (Max-Age=0 removes). */
+function jar(res: Response, prev = ""): string {
+  const map = new Map<string, string>();
+  for (const p of prev.split(";").map((s) => s.trim()).filter(Boolean)) {
+    const i = p.indexOf("=");
+    map.set(p.slice(0, i), p.slice(i + 1));
+  }
+  for (const c of cookiesOf(res)) {
+    const [pair] = c.split(";");
+    const i = pair.indexOf("=");
+    const k = pair.slice(0, i);
+    if (/Max-Age=0\b/.test(c)) map.delete(k);
+    else map.set(k, pair.slice(i + 1));
+  }
+  return [...map].map(([k, v]) => `${k}=${v}`).join("; ");
+}
+
+async function json(res: Response) {
+  return (await res.json()) as Record<string, any>;
+}
+
+let deps: Deps;
+let clock: number;
+beforeEach(() => {
+  clock = Date.parse("2026-11-26T04:00:00Z");
+  deps = demoDeps(() => new Date(clock));
+});
+
+async function signedIn(): Promise<string> {
+  const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: DEMO_PASSWORD } }), deps);
+  assert.equal(res.status, 200);
+  return jar(res);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+
+describe("CSRF guard", () => {
+  it("refuses a POST without the header", async () => {
+    const res = await handle(req("sign-in", { body: { email: "a@b.co", password: "x" }, csrf: false }), deps);
+    assert.equal(res.status, 403);
+    assert.equal((await json(res)).error, "forbidden");
+  });
+  it("refuses a POST from another origin", async () => {
+    const res = await handle(req("sign-in", { body: { email: "a@b.co", password: "x" }, origin: "https://evil.example" }), deps);
+    assert.equal(res.status, 403);
+  });
+  it("refuses a POST with no Origin and no Sec-Fetch-Site", async () => {
+    const res = await handle(req("sign-out", { method: "POST", origin: null }), deps);
+    assert.equal(res.status, 403);
+  });
+  it("lets a GET through without the header, and every answer is no-store", async () => {
+    const res = await handle(req("me"), deps);
+    assert.equal(res.status, 401);
+    assert.equal((await json(res)).error, "signed_out");
+    assert.equal(res.headers.get("Cache-Control"), "no-store");
+  });
+});
+
+describe("cookies", () => {
+  it("sets mt_at on /, mt_rt on /api/account, both HttpOnly Secure SameSite=Lax; mt_last for a year", async () => {
+    const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: DEMO_PASSWORD } }), deps);
+    assert.deepEqual(await json(res), { ok: true, method: "password" });
+    const c = cookiesOf(res);
+    const at = c.find((x) => x.startsWith("mt_at="))!;
+    const rt = c.find((x) => x.startsWith("mt_rt="))!;
+    const last = c.find((x) => x.startsWith("mt_last="))!;
+    for (const x of [at, rt]) {
+      assert.match(x, /; HttpOnly/);
+      assert.match(x, /; Secure/);
+      assert.match(x, /; SameSite=Lax/);
+    }
+    assert.match(at, /; Path=\/;/);
+    assert.match(rt, /; Path=\/api\/account;/);
+    assert.match(last, /^mt_last=password; Path=\/; Max-Age=31536000; Secure; SameSite=Lax$/);
+  });
+  it("sign-out clears both", async () => {
+    const cookie = await signedIn();
+    const res = await handle(req("sign-out", { method: "POST", cookie }), deps);
+    assert.equal(res.status, 200);
+    const c = cookiesOf(res);
+    assert.ok(c.some((x) => x.startsWith("mt_at=;") && /Max-Age=0/.test(x)));
+    assert.ok(c.some((x) => x.startsWith("mt_rt=;") && /Path=\/api\/account/.test(x) && /Max-Age=0/.test(x)));
+    const after = await handle(req("me", { cookie: jar(res, cookie) }), deps);
+    assert.equal(after.status, 401);
+  });
+});
+
+describe("sign-up", () => {
+  it("answers the same for a known and an unknown email (demo)", async () => {
+    const a = await handle(req("sign-up", { body: { name: "Nurul", email: "nurul.huda@gmail.com", password: "a-long-new-pass" } }), deps);
+    const b = await handle(req("sign-up", { body: { name: "Nurul", email: "nobody.here@example.org", password: "a-long-new-pass" } }), deps);
+    assert.equal(a.status, b.status);
+    assert.deepEqual(await json(a), await json(b));
+    assert.deepEqual(cookiesOf(a), cookiesOf(b));
+  });
+  it("refuses a short or leaked password", async () => {
+    for (const password of ["short", "password123"]) {
+      const res = await handle(req("sign-up", { body: { name: "N", email: "x@example.org", password } }), deps);
+      assert.equal((await json(res)).error, "weak_password");
+    }
+  });
+  it("past 3 an hour still answers ok, and sends no email", async () => {
+    let sent = 0;
+    const orig = deps.backend.signUp;
+    deps.backend.signUp = async (...args) => {
+      sent++;
+      return orig(...args);
+    };
+    for (let i = 0; i < 5; i++) {
+      const res = await handle(req("sign-up", { body: { name: "N", email: "x@example.org", password: "a-long-new-pass" } }), deps);
+      assert.deepEqual(await json(res), { ok: true, next: "confirm" });
+    }
+    assert.equal(sent, 3);
+    clock += 61 * 60 * 1000;
+    await handle(req("sign-up", { body: { name: "N", email: "x@example.org", password: "a-long-new-pass" } }), deps);
+    assert.equal(sent, 4, "a new window after an hour");
+  });
+});
+
+describe("limits", () => {
+  it("sign_in_net: 10 tries per network per 15 minutes, the 11th is refused", async () => {
+    for (let i = 0; i < 10; i++) {
+      const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: "wrong" } }), deps);
+      assert.equal((await json(res)).error, "wrong_password", `try ${i + 1}`);
+    }
+    const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: DEMO_PASSWORD } }), deps);
+    const body = await json(res);
+    assert.equal(res.status, 429);
+    assert.equal(body.error, "rate_limited");
+    assert.ok(body.retry_after_seconds > 0 && body.retry_after_seconds <= 900);
+    assert.equal(res.headers.get("Retry-After"), String(body.retry_after_seconds));
+    // Another network is not refused.
+    const other = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: DEMO_PASSWORD }, ip: "198.51.100.7" }), deps);
+    assert.equal(other.status, 200);
+  });
+  it("a right password clears sign_in_net", async () => {
+    for (let i = 0; i < 9; i++) await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: "wrong" } }), deps);
+    await signedIn();
+    for (let i = 0; i < 10; i++) {
+      const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: "wrong" } }), deps);
+      assert.equal(res.status, 401, `try ${i + 1} after the clear`);
+    }
+  });
+  it("IPv6 counts by /64", async () => {
+    for (let i = 0; i < 10; i++) await handle(req("sign-in", { body: { email: "n@example.org", password: "wrong" }, ip: `2001:db8:1:2::${i + 1}` }), deps);
+    const res = await handle(req("sign-in", { body: { email: "n@example.org", password: "wrong" }, ip: "2001:db8:1:2:ffff::9" }), deps);
+    assert.equal(res.status, 429);
+  });
+  it("sign_in_fail: 20 refusals from several networks, then a right password asks for an email code", async () => {
+    for (let i = 0; i < 20; i++) {
+      await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: "wrong" }, ip: `198.51.100.${i + 1}` }), deps);
+    }
+    const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: DEMO_PASSWORD }, ip: "192.0.2.1" }), deps);
+    assert.deepEqual(await json(res), { ok: true, next: "second_step" });
+    assert.equal(cookiesOf(res).length, 0, "no session reaches the browser before the code");
+    const fin = await handle(req("confirm", { body: { email: "nurul.huda@gmail.com", code: DEMO_CODE } }), deps);
+    assert.equal(fin.status, 200);
+  });
+  it("code: 5 tries in 15 minutes, the 6th is refused even when right", async () => {
+    for (let i = 0; i < 5; i++) {
+      const res = await handle(req("confirm", { body: { email: "n@example.org", code: "000000" } }), deps);
+      assert.equal((await json(res)).error, "wrong_code");
+    }
+    const res = await handle(req("confirm", { body: { email: "n@example.org", code: DEMO_CODE } }), deps);
+    assert.equal((await json(res)).error, "rate_limited");
+    clock += 15 * 60 * 1000 + 1000;
+    const later = await handle(req("confirm", { body: { email: "n@example.org", code: DEMO_CODE } }), deps);
+    assert.equal(later.status, 200);
+  });
+  it("reset: 3 emails an hour, then still ok with no email", async () => {
+    let sent = 0;
+    deps.backend.sendReset = async () => {
+      sent++;
+      return { kind: "ok", value: null };
+    };
+    for (let i = 0; i < 4; i++) {
+      const res = await handle(req("reset/request", { body: { email: "N@Example.org " } }), deps);
+      assert.deepEqual(await json(res), { ok: true });
+    }
+    assert.equal(sent, 3);
+  });
+  it("reset/confirm counts under code and refuses a weak password before using a try", async () => {
+    const weak = await handle(req("reset/confirm", { body: { email: "n@example.org", code: DEMO_CODE, password: "short" } }), deps);
+    assert.equal((await json(weak)).error, "weak_password");
+    for (let i = 0; i < 5; i++) await handle(req("reset/confirm", { body: { email: "n@example.org", code: "111111", password: "a-long-new-pass" } }), deps);
+    const res = await handle(req("reset/confirm", { body: { email: "n@example.org", code: DEMO_CODE, password: "a-long-new-pass" } }), deps);
+    assert.equal((await json(res)).error, "rate_limited");
+  });
+});
+
+describe("account pages (demo)", () => {
+  it("/me answers the sample person", async () => {
+    const cookie = await signedIn();
+    const body = await json(await handle(req("me", { cookie }), deps));
+    assert.equal(body.name, "Nurul Huda");
+    assert.equal(body.email, "nurul.huda@gmail.com");
+    assert.equal(body.initial, "N");
+    assert.deepEqual(body.notices, [{ ends_on: "2027-03-13" }]);
+    assert.deepEqual(body.jumpstart, { connected: false });
+  });
+  it("/devices lists three, signs one out, then all others", async () => {
+    const cookie = await signedIn();
+    const list = (await json(await handle(req("devices", { cookie }), deps))).devices;
+    assert.deepEqual(
+      list.map((d: any) => [d.kind, d.label, d.this_device]),
+      [
+        ["phone", "Android phone, Chrome", true],
+        ["computer", "Mac, Safari", false],
+        ["tablet", "iPad, Safari", false],
+      ],
+    );
+    const mac = list[1].id;
+    assert.equal((await handle(req("devices/sign-out", { body: { id: mac }, cookie }), deps)).status, 200);
+    const again = await handle(req("devices/sign-out", { body: { id: mac }, cookie }), deps);
+    assert.equal((await json(again)).error, "not_found");
+    assert.equal((await handle(req("devices/sign-out", { body: { all_others: true }, cookie }), deps)).status, 200);
+    const left = (await json(await handle(req("devices", { cookie }), deps))).devices;
+    assert.equal(left.length, 1);
+    assert.equal(left[0].this_device, true);
+  });
+  it("/delete: wrong password, holds_notice by default, demo_case requested, then cancel", async () => {
+    const cookie = await signedIn();
+    assert.equal((await json(await handle(req("delete", { body: { password: "nope" }, cookie }), deps))).error, "wrong_password");
+    const held = await handle(req("delete", { body: { password: DEMO_PASSWORD }, cookie }), deps);
+    assert.equal((await json(held)).error, "holds_notice");
+    const r = await json(await handle(req("delete", { body: { password: DEMO_PASSWORD, demo_case: "requested" }, cookie }), deps));
+    assert.deepEqual(r, { ok: true, state: "requested" });
+    assert.equal((await handle(req("delete/cancel", { method: "POST", cookie }), deps)).status, 200);
+    const none = await handle(req("delete/cancel", { method: "POST", cookie }), deps);
+    assert.equal((await json(none)).error, "not_found");
+    const w = await json(await handle(req("delete", { body: { password: DEMO_PASSWORD, demo_case: "waiting" }, cookie }), deps));
+    assert.equal(w.state, "waiting");
+    assert.ok(Date.parse(w.closes_at) > clock);
+  });
+  it("an expired access cookie is refreshed from mt_rt", async () => {
+    const cookie = await signedIn();
+    const onlyRefresh = cookie.split("; ").filter((c) => c.startsWith("mt_rt=")).join("; ");
+    const res = await handle(req("me", { cookie: onlyRefresh }), deps);
+    assert.equal(res.status, 200);
+    assert.ok(cookiesOf(res).some((c) => c.startsWith("mt_at=")));
+  });
+});
+
+describe("demo mode makes no outside call", () => {
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  beforeEach(() => {
+    resetDemoWorld();
+    calls = 0;
+    globalThis.fetch = (async () => {
+      calls++;
+      throw new Error("fetch called in demo mode");
+    }) as typeof fetch;
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+  it("runs every route through onRequest with zero fetches", async () => {
+    const env = { ACCOUNT_DEMO: "1" };
+    const run = (r: Request) => onRequest({ request: r, env });
+    await run(req("sign-up", { body: { name: "N", email: "n@example.org", password: "a-long-new-pass" } }));
+    let res = await run(req("confirm", { body: { email: "n@example.org", code: DEMO_CODE } }));
+    assert.equal(res.status, 200);
+    let cookie = jar(res);
+    await run(req("me", { cookie }));
+    await run(req("devices", { cookie }));
+    await run(req("devices/sign-out", { body: { all_others: true }, cookie }));
+    await run(req("delete", { body: { password: DEMO_PASSWORD, demo_case: "requested" }, cookie }));
+    await run(req("delete/cancel", { method: "POST", cookie }));
+    await run(req("reset/request", { body: { email: "n@example.org" } }));
+    res = await run(req("reset/confirm", { body: { email: "n@example.org", code: DEMO_CODE, password: "another-long-one" } }));
+    cookie = jar(res, cookie);
+    await run(req("sign-in", { body: { email: "n+second@example.org", password: DEMO_PASSWORD } }));
+    await run(req("sign-out", { method: "POST", cookie }));
+    assert.equal(calls, 0);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Real mode against a fake network: what goes out, and what is logged.
+// ---------------------------------------------------------------------------------------------------------
+
+interface Seen {
+  url: string;
+  headers: Headers;
+  body: string;
+}
+
+function fakeNet(answer: (url: string, body: any) => Response | Promise<Response>) {
+  const seen: Seen[] = [];
+  const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const body = typeof init?.body === "string" ? init.body : "";
+    seen.push({ url, headers: new Headers(init?.headers), body });
+    return answer(url, body ? JSON.parse(body) : null);
+  }) as typeof fetch;
+  return { f, seen };
+}
+
+const ENV = {
+  SUPABASE_URL: "https://test-project.supabase.co",
+  SUPABASE_ANON_KEY: "anon-test-key",
+  ACCOUNT_KEY_PEPPER: "test-pepper-0123456789abcdef0123456789",
+  ACCOUNT_WORKER_JWT_SECRET: "test-worker-secret-0123456789abcdef0123",
+};
+
+const j = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+function rpcAnswer(url: string, body: any): Response | null {
+  if (url.endsWith("/rpc/note_attempt")) return j(200, { allowed: true, wait_seconds: 0, attempts: 1, max_attempts: 10 });
+  if (url.endsWith("/rpc/attempt_limit_reached")) return j(200, false);
+  if (url.endsWith("/rpc/clear_attempts")) return j(200, true);
+  if (url.endsWith("/rpc/report_failure")) return new Response(null, { status: 204 });
+  void body;
+  return null;
+}
+
+describe("real mode (fake network)", () => {
+  it("sign-up answers the same whether the sign-in service says new user or already exists", async () => {
+    const answers: Response[] = [];
+    for (const known of [false, true]) {
+      const { f } = fakeNet((url, body) => {
+        const rpc = rpcAnswer(url, body);
+        if (rpc) return rpc;
+        if (url.startsWith("https://api.pwnedpasswords.com/")) return new Response("0000000000000000000000000000000000A:0\n", { status: 200 });
+        if (url.endsWith("/auth/v1/signup"))
+          return known ? j(422, { code: 422, error_code: "user_already_exists", msg: "User already registered" }) : j(200, { id: "u1", email: body.email });
+        return j(500, {});
+      });
+      const d = depsFor(ENV, f) as Deps;
+      answers.push(await handle(req("sign-up", { body: { name: "N", email: known ? "nurul.huda@gmail.com" : "new.person@example.org", password: "a-long-new-pass" } }), d));
+    }
+    assert.equal(answers[0].status, answers[1].status);
+    assert.deepEqual(await json(answers[0]), await json(answers[1]));
+  });
+
+  it("calls the attempt functions with the right kinds and 64-hex keys, through the worker role", async () => {
+    const { f, seen } = fakeNet((url, body) => rpcAnswer(url, body) ?? (url.includes("grant_type=password") ? j(400, { error_code: "invalid_credentials" }) : j(500, {})));
+    const d = depsFor(ENV, f) as Deps;
+    await handle(req("sign-in", { body: { email: "Nurul.Huda@gmail.com", password: "wrong" } }), d);
+    const rpcs = seen.filter((s) => s.url.includes("/rest/v1/rpc/"));
+    assert.deepEqual(
+      rpcs.map((s) => [s.url.split("/rpc/")[1], JSON.parse(s.body).p_kind]),
+      [
+        ["note_attempt", "sign_in_net"],
+        ["note_attempt", "sign_in_fail"],
+      ],
+    );
+    for (const s of rpcs) {
+      assert.match(JSON.parse(s.body).p_key_hash, /^[0-9a-f]{64}$/);
+      assert.equal(s.headers.get("Content-Profile"), "identity");
+      const payload = JSON.parse(Buffer.from(s.headers.get("Authorization")!.split(".")[1], "base64url").toString());
+      assert.equal(payload.role, "identity_account_worker");
+      assert.ok(payload.exp - payload.iat <= 60);
+    }
+    // Different keys for address+network and address alone.
+    assert.notEqual(JSON.parse(rpcs[0].body).p_key_hash, JSON.parse(rpcs[1].body).p_key_hash);
+  });
+
+  it("a right password clears sign_in_net and asks attempt_limit_reached('sign_in_fail')", async () => {
+    const { f, seen } = fakeNet((url, body) => {
+      const rpc = rpcAnswer(url, body);
+      if (rpc) return rpc;
+      if (url.includes("grant_type=password")) return j(200, { access_token: "a.b.c", refresh_token: "r", expires_in: 3600 });
+      return j(500, {});
+    });
+    const res = await handle(req("sign-in", { body: { email: "nurul.huda@gmail.com", password: "right-password" } }), depsFor(ENV, f) as Deps);
+    assert.equal(res.status, 200);
+    const rpcs = seen.filter((s) => s.url.includes("/rpc/")).map((s) => [s.url.split("/rpc/")[1], JSON.parse(s.body).p_kind]);
+    assert.deepEqual(rpcs, [
+      ["note_attempt", "sign_in_net"],
+      ["clear_attempts", "sign_in_net"],
+      ["attempt_limit_reached", "sign_in_fail"],
+    ]);
+  });
+
+  it("never puts an email, a password, or an address in a log line or a report_failure payload", async () => {
+    const email = "nurul.huda@gmail.com";
+    const password = "secret-password-xyz";
+    const lines: string[] = [];
+    const orig = { error: console.error, warn: console.warn, log: console.log };
+    console.error = (...a: unknown[]) => lines.push(a.map(String).join(" "));
+    console.warn = console.error;
+    console.log = console.error;
+    try {
+      const { f, seen } = fakeNet((url, body) => {
+        if (url.endsWith("/rpc/report_failure")) return new Response(null, { status: 204 });
+        const rpc = rpcAnswer(url, body);
+        if (rpc) return rpc;
+        if (url.startsWith("https://api.pwnedpasswords.com/")) throw new Error(`down for ${password}`);
+        return j(500, { error_code: `broken ${email}`, msg: `failed for ${email} at ${IP}` });
+      });
+      const d = depsFor(ENV, f) as Deps;
+      const routes: Request[] = [
+        req("sign-up", { body: { name: "Nurul", email, password } }),
+        req("sign-in", { body: { email, password } }),
+        req("confirm", { body: { email, code: "123456" } }),
+        req("reset/request", { body: { email } }),
+        req("reset/confirm", { body: { email, code: "123456", password } }),
+      ];
+      for (const r of routes) await handle(r, d);
+      const reports = seen.filter((s) => s.url.endsWith("/rpc/report_failure")).map((s) => s.body);
+      assert.ok(reports.length >= 5, "failures were reported");
+      assert.ok(lines.length >= 5, "failures were logged");
+      for (const text of [...reports, ...lines]) {
+        assert.ok(!text.toLowerCase().includes("nurul"), `email in: ${text}`);
+        assert.ok(!text.includes("@"), `at-sign in: ${text}`);
+        assert.ok(!text.includes(password), `password in: ${text}`);
+        assert.ok(!text.includes(IP), `address in: ${text}`);
+        assert.ok(!text.includes("123456"), `code in: ${text}`);
+      }
+    } finally {
+      Object.assign(console, orig);
+    }
+  });
+
+  it("a failed leak check does not block sign-up when the length rule is met", async () => {
+    const { f } = fakeNet((url, body) => {
+      const rpc = rpcAnswer(url, body);
+      if (rpc) return rpc;
+      if (url.startsWith("https://api.pwnedpasswords.com/")) return new Response("busy", { status: 503 });
+      if (url.endsWith("/auth/v1/signup")) return j(200, { id: "u1" });
+      return j(500, {});
+    });
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      const res = await handle(req("sign-up", { body: { name: "N", email: "n@example.org", password: "a-long-new-pass" } }), depsFor(ENV, f) as Deps);
+      assert.deepEqual(await json(res), { ok: true, next: "confirm" });
+    } finally {
+      console.error = orig;
+    }
+  });
+
+  it("a leaked password is refused (k-anonymity: only 5 hex characters leave)", async () => {
+    // SHA-1("a-long-new-pass") is worked out here so the fake can list it.
+    const hash = Buffer.from(await crypto.subtle.digest("SHA-1", new TextEncoder().encode("a-long-new-pass"))).toString("hex").toUpperCase();
+    const { f, seen } = fakeNet((url, body) => {
+      const rpc = rpcAnswer(url, body);
+      if (rpc) return rpc;
+      if (url.startsWith("https://api.pwnedpasswords.com/")) return new Response(`${hash.slice(5)}:12\r\n`, { status: 200 });
+      return j(500, {});
+    });
+    const res = await handle(req("sign-up", { body: { name: "N", email: "n@example.org", password: "a-long-new-pass" } }), depsFor(ENV, f) as Deps);
+    assert.equal((await json(res)).error, "weak_password");
+    const hibp = seen.find((s) => s.url.startsWith("https://api.pwnedpasswords.com/"))!;
+    assert.equal(hibp.url, `https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`);
+    assert.equal(hibp.headers.get("Add-Padding"), "true");
+  });
+
+  it("never sends the service-role key: only the anon key goes out", async () => {
+    const { f, seen } = fakeNet((url, body) => rpcAnswer(url, body) ?? j(400, { error_code: "invalid_credentials" }));
+    await handle(req("sign-in", { body: { email: "n@example.org", password: "x" } }), depsFor(ENV, f) as Deps);
+    for (const s of seen) if (s.url.startsWith(ENV.SUPABASE_URL)) assert.equal(s.headers.get("apikey"), ENV.SUPABASE_ANON_KEY);
+  });
+
+  it("answers unavailable when the configuration is incomplete", async () => {
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      const res = await onRequest({ request: req("me"), env: {} });
+      assert.equal(res.status, 503);
+    } finally {
+      console.error = orig;
+    }
+  });
+});
+
+describe("helpers", () => {
+  it("networkOf: IPv4 whole, IPv6 /64, mapped IPv4", () => {
+    assert.equal(networkOf("203.0.113.45"), "v4:203.0.113.45");
+    assert.equal(networkOf("2001:db8:1:2:3:4:5:6"), "v6:2001:0db8:0001:0002::/64");
+    assert.equal(networkOf("2001:db8:1:2::9"), networkOf("2001:0db8:0001:0002:ffff::1"));
+    assert.equal(networkOf("::ffff:203.0.113.45"), "v4:203.0.113.45");
+    assert.equal(networkOf("not an ip"), null);
+    assert.equal(networkOf(null), null);
+  });
+  it("safeCode and safePayload drop anything personal", () => {
+    assert.equal(safeCode("auth_http_500"), "auth_http_500");
+    assert.equal(safeCode("x@y.z"), null);
+    assert.equal(safeCode("123456"), null);
+    assert.equal(safeCode("ip_203.0.113.45"), null);
+    assert.deepEqual(safePayload({ route: "sign_in", who: "a@b.c", n: 3 }), { route: "sign_in", n: 3, dropped: 1 });
+  });
+  it("workerRpc signs a token for identity_account_worker only", async () => {
+    const { f, seen } = fakeNet(() => j(200, true));
+    await makeWorkerRpc({ url: "https://p.supabase.co", anonKey: "k", workerSecret: "s".repeat(32), fetch: f })("clear_attempts", {});
+    const [h, p] = seen[0].headers.get("Authorization")!.slice(7).split(".");
+    assert.deepEqual(JSON.parse(Buffer.from(h, "base64url").toString()), { alg: "HS256", typ: "JWT" });
+    assert.equal(JSON.parse(Buffer.from(p, "base64url").toString()).role, "identity_account_worker");
+  });
+});

@@ -19,7 +19,7 @@ Calm, authoritative, and editorial. Warm paper-cream surfaces grounded by deep f
 - **Editorial Copy**: British English, serial comma in lists of three or more, zero em-dashes.
 
 ## Navigation & Header
-All pages except `/jumpstart` (which uses `JumpstartNav` with `mix-blend-difference`) share `Navbar`.
+All pages except `/jumpstart` (which uses `JumpstartNav` with `mix-blend-difference`) and `/account/*` share `Navbar`. The account pages use a slim MusTech account header instead, and follow `MusTech-Core/docs/MUSTECH_ACCOUNT_DESIGN.md`.
 - **Style ("RPG Select")**: Recessed warm-cream tray (`#f4ecd8` on light, `#121b0d` on dark) with a gliding selection frame and 4px top pointer caret that moves across slots on hover/focus. Each route carries a Constellation diamond pip (Teal for Portfolio, Clay for Jumpstart, Moss/Sage for Governance, Gold/Custard for Philosophy, and Sage for Privacy).
 - **Primary Action**: `Explore Saalihat` (`/portfolio#saalihat`) rendered as a machined-key button with a 2px Teal bottom lip (`#077d95` on light, Custard tint on dark) that depresses on press.
 - **Mobile**: Rounded tray trigger (`44x44px` minimum) opening a matching Constellation-pipped drawer with active-slot framing and Escape-to-close.

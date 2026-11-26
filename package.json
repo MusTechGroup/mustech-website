@@ -10,7 +10,8 @@
     "pages:build": "next build --webpack",
     "pages:dev": "wrangler pages dev out",
     "pages:deploy": "wrangler pages deploy out --project-name=mustech-website",
-    "guides:pdf": "bash scripts/guides-pdf.sh"
+    "guides:pdf": "bash scripts/guides-pdf.sh",
+    "test:account": "tsc -p functions/tsconfig.json && node --test \"tests/account/*.test.ts\""
   },
   "dependencies": {
     "lucide-react": "^1.28.0",

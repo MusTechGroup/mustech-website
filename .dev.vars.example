@@ -1,0 +1,21 @@
+# MusTech account server piece (functions/api/account/). Copy to .dev.vars for `wrangler pages dev`.
+# .dev.vars is git-ignored. Never paste these lines into `wrangler secret put`: set real values in the
+# Cloudflare dashboard (Pages project mustech-website > Settings > Variables and Secrets), one by one.
+
+# 1 = demo mode: fixed sample data, no outside call at all. Leave out (or 0) to use the real services.
+ACCOUNT_DEMO=1
+
+# The sign-in project (saalihat-prod): https://<project-ref>.supabase.co, no trailing slash.
+SUPABASE_URL=
+
+# The project's anon (publishable) key. NEVER the service-role key.
+SUPABASE_ANON_KEY=
+
+# A long random secret (at least 32 characters) for the HMAC of emails and networks before they reach the
+# attempt limits. Changing it resets every count. Make one with: openssl rand -hex 32
+ACCOUNT_KEY_PEPPER=
+
+# K9, unverified: the secret used to sign the short-lived `identity_account_worker` token (see workerRpc()
+# in functions/api/account/_lib/supabase.ts). Today that means the project's legacy JWT secret, which can mint
+# any role, so treat it like the service-role key. At least 32 characters.
+ACCOUNT_WORKER_JWT_SECRET=
