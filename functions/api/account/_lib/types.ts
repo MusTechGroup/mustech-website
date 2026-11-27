@@ -12,6 +12,13 @@ export interface Env {
   ACCOUNT_KEY_PEPPER?: string;
   /** K9: this server's own key (mtas_ and 64 hex), made by identity.issue_account_server_key(). See serverRpc(). */
   ACCOUNT_SERVER_KEY?: string;
+  /** The Send Email hook's signing secret, as the sign-in service shows it: "v1,whsec_...". */
+  ACCOUNT_EMAIL_HOOK_SECRET?: string;
+  /** Cloudflare Email Service: the account id and a token that may send email, nothing else. */
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CLOUDFLARE_EMAIL_TOKEN?: string;
+  /** The sender's address. Must be on send.mustechgroup.com. Default account@send.mustechgroup.com. */
+  ACCOUNT_EMAIL_FROM?: string;
 }
 
 /** Attempt kinds, exactly as identity.attempt_limits allows them. */

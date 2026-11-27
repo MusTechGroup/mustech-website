@@ -548,3 +548,187 @@ describe("helpers", () => {
     assert.ok(!lines.some((l) => l.includes("s".repeat(40)) || l.includes("AB".repeat(32))));
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------
+// The Send Email hook and the account's emails (slice 2)
+// ---------------------------------------------------------------------------------------------------------
+import { handleHook, senderFor, verifyHook, cloudflareSender, previewPage } from "../../functions/api/account/_lib/hook.ts";
+import { planEmails, sampleEmail, SAMPLE_KINDS } from "../../functions/api/account/_lib/emails.ts";
+
+const HOOK_KEY = Buffer.from("0123456789abcdef0123456789abcdef").toString("base64");
+const HOOK_SECRET = `v1,whsec_${HOOK_KEY}`;
+const T0 = 1795000000;
+
+async function sign(body: string, ts = T0, id = "msg_1", key = HOOK_KEY): Promise<Record<string, string>> {
+  const k = await crypto.subtle.importKey("raw", Buffer.from(key, "base64"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = Buffer.from(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`${id}.${ts}.${body}`))).toString("base64");
+  return { "webhook-id": id, "webhook-timestamp": String(ts), "webhook-signature": `v1,${mac}` };
+}
+
+function hookWorld(send: "ok" | "fail" | "none" = "ok") {
+  const sent: { to: string; subject: string; text: string; html: string }[] = [];
+  const reports: { type: string; payload: Record<string, unknown> }[] = [];
+  return {
+    sent,
+    reports,
+    deps: {
+      secret: HOOK_SECRET,
+      send:
+        send === "none"
+          ? null
+          : async (m: { to: string; rendered: { subject: string; text: string; html: string } }) => {
+              if (send === "fail") return { kind: "failed" as const, code: "email_http_500" };
+              sent.push({ to: m.to, ...m.rendered });
+              return { kind: "sent" as const };
+            },
+      reporter: { report: async (type: string, payload: Record<string, unknown> = {}) => void reports.push({ type, payload }) },
+      now: () => new Date(T0 * 1000),
+    },
+  };
+}
+
+const hookBody = (type: string, extra: Record<string, unknown> = {}, user: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    user: { email: "nurul.huda@example.test", user_metadata: { name: "Nurul <b>Huda</b>" }, ...user },
+    email_data: { token: "482913", token_hash: "hash-abcdef", redirect_to: "https://evil.example/x", site_url: "https://mustechgroup.com", email_action_type: type, ...extra },
+  });
+
+async function post(w: ReturnType<typeof hookWorld>, body: string, headers?: Record<string, string>) {
+  return handleHook(
+    new Request("https://mustechgroup.com/api/account/hooks/send-email", { method: "POST", body, headers: headers ?? (await sign(body)) }),
+    w.deps,
+  );
+}
+
+describe("send-email hook", () => {
+  it("sends the code for sign-up, reset, and sign-in, with no link and no typed name", async () => {
+    for (const type of ["signup", "recovery", "magiclink", "reauthentication"]) {
+      const w = hookWorld();
+      const res = await post(w, hookBody(type));
+      assert.equal(res.status, 200, type);
+      assert.deepEqual(await res.json(), {});
+      assert.equal(w.sent.length, 1);
+      const m = w.sent[0];
+      assert.equal(m.to, "nurul.huda@example.test");
+      assert.ok(m.text.includes("482913") && m.html.includes("482913"));
+      for (const part of [m.subject, m.text, m.html]) {
+        assert.ok(!/hash-abcdef|evil\.example|Nurul|Huda|href=|<a /i.test(part), `${type}: a link, a hash, or a name is in the email`);
+        assert.ok(!part.includes(String.fromCharCode(0x2014)), "an em-dash");
+      }
+      assert.ok(!m.subject.includes("482913"), "the code is in the subject");
+      assert.equal(w.reports.length, 0);
+    }
+  });
+
+  it("refuses an unsigned, wrongly signed, stale, or altered call, sends nothing, and reports nothing to the database", async () => {
+    const body = hookBody("signup");
+    const good = await sign(body);
+    const cases: Record<string, string>[] = [
+      {},
+      { ...good, "webhook-signature": "v1,AAAA" },
+      await sign(body, T0, "msg_1", Buffer.from("another-key-another-key-another-").toString("base64")),
+      await sign(body, T0 - 301),
+      await sign(body, T0 + 301),
+      { ...good, "webhook-id": "msg_2" },
+      { ...good, "webhook-timestamp": "not-a-number" },
+    ];
+    for (const h of cases) {
+      const w = hookWorld();
+      assert.equal((await post(w, body, h)).status, 401);
+      assert.equal(w.sent.length + w.reports.length, 0);
+    }
+    const w = hookWorld();
+    assert.equal((await post(w, body.replace("482913", "111111"), good)).status, 401);
+    assert.equal(w.sent.length, 0);
+    assert.equal(await verifyHook(undefined, { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
+    assert.equal(await verifyHook("v1,whsec_", { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
+    assert.equal(await verifyHook("v1,whsec_!!!!", { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
+  });
+
+  it("accepts any one of several signatures, as during a change of secret", async () => {
+    const body = hookBody("signup");
+    const h = await sign(body);
+    const w = hookWorld();
+    assert.equal((await post(w, body, { ...h, "webhook-signature": `v1,AAAA ${h["webhook-signature"]}` })).status, 200);
+  });
+
+  it("refuses and reports a kind it does not write, a code that is not six digits, and a missing address", async () => {
+    const cases: [string, string][] = [
+      [hookBody("invite"), "hook_email_kind_unknown"],
+      [hookBody("some_new_kind"), "hook_email_kind_unknown"],
+      [hookBody("signup", { token: "48291" }), "hook_email_incomplete"],
+      [hookBody("signup", { token: "<b>1</b>" }), "hook_email_incomplete"],
+      [hookBody("signup", { token: undefined }), "hook_email_incomplete"],
+      [hookBody("recovery", {}, { email: "not an address" }), "hook_email_incomplete"],
+    ];
+    for (const [body, type] of cases) {
+      const w = hookWorld();
+      assert.equal((await post(w, body)).status, 422);
+      assert.equal(w.sent.length, 0);
+      assert.equal(w.reports[0].type, type);
+      assert.ok(!JSON.stringify(w.reports).includes("example.test") && !JSON.stringify(w.reports).includes("48291"));
+    }
+    const w = hookWorld();
+    const bad = "{not json";
+    assert.equal((await post(w, bad)).status, 400);
+    assert.equal(w.reports[0].type, "hook_bad_payload");
+  });
+
+  it("says so when the email cannot be sent, so the page can say try again", async () => {
+    const f = hookWorld("fail");
+    assert.equal((await post(f, hookBody("signup"))).status, 502);
+    assert.deepEqual(f.reports[0], { type: "hook_email_failed", payload: { kind: "signup", reason: "email_http_500" } });
+    const n = hookWorld("none");
+    assert.equal((await post(n, hookBody("signup"))).status, 503);
+    assert.equal(n.reports[0].type, "hook_sender_not_configured");
+    const w = hookWorld();
+    assert.equal((await handleHook(new Request("https://x.test/api/account/hooks/send-email"), w.deps)).status, 405);
+  });
+
+  it("a change of address writes to both addresses, each with its own code", async () => {
+    const out = planEmails({
+      user: { email: "old@example.test", new_email: "new@example.test" },
+      email_data: { email_action_type: "email_change", token: "111111", token_new: "222222" },
+    });
+    assert.deepEqual(out.map((m) => m.to), ["new@example.test", "old@example.test"]);
+    assert.ok(out[0].rendered.text.includes("111111") && out[1].rendered.text.includes("222222"));
+    assert.ok(!out[1].rendered.text.includes("new@example.test"));
+  });
+
+  it("a notice has no code and tells the person to type the address themselves", async () => {
+    const w = hookWorld();
+    assert.equal((await post(w, hookBody("password_changed_notification", { token: "" }))).status, 200);
+    assert.ok(w.sent[0].text.includes("mustechgroup.com/account") && !/\d{6}/.test(w.sent[0].text));
+  });
+
+  it("sends through Cloudflare from send.mustechgroup.com only, and keeps the token and the address out of the logs", async () => {
+    const { f, seen } = fakeNet(() => j(200, { success: true }));
+    const send = senderFor({ CLOUDFLARE_ACCOUNT_ID: "acc123", CLOUDFLARE_EMAIL_TOKEN: "tok-secret" }, f)!;
+    const r = await send({ to: "a@example.test", rendered: sampleEmail("signup")! });
+    assert.deepEqual(r, { kind: "sent" });
+    assert.equal(seen[0].url, "https://api.cloudflare.com/client/v4/accounts/acc123/email/sending/send");
+    assert.equal(seen[0].headers.get("Authorization"), "Bearer tok-secret");
+    const sentBody = JSON.parse(seen[0].body);
+    assert.deepEqual(sentBody.from, { address: "account@send.mustechgroup.com", name: "MusTech account" });
+    assert.deepEqual(sentBody.to, ["a@example.test"]);
+    assert.equal(senderFor({ CLOUDFLARE_ACCOUNT_ID: "a" }), null);
+    assert.equal(senderFor({ CLOUDFLARE_ACCOUNT_ID: "a", CLOUDFLARE_EMAIL_TOKEN: "t", ACCOUNT_EMAIL_FROM: "account@mustechgroup.com" }), null);
+    const bad = cloudflareSender("a", "t", "account@send.mustechgroup.com", (async () => j(400, { errors: [{ message: "a@example.test refused" }] })) as typeof fetch);
+    assert.deepEqual(await bad({ to: "a@example.test", rendered: sampleEmail("signup")! }), { kind: "failed", code: "email_http_400" });
+    const down = cloudflareSender("a", "t", "account@send.mustechgroup.com", (async () => { throw new Error("down"); }) as typeof fetch);
+    assert.deepEqual(await down({ to: "a@example.test", rendered: sampleEmail("signup")! }), { kind: "failed", code: "email_unreachable" });
+  });
+
+  it("every sample letter renders, in both forms, with nothing left unfilled", async () => {
+    for (const k of SAMPLE_KINDS) {
+      const s = sampleEmail(k)!;
+      assert.ok(s, k);
+      assert.ok(!/undefined|null|\{\{|\[object/.test(s.subject + s.text + s.html), k);
+      assert.ok(s.html.startsWith("<!doctype html>") && s.text.includes("MusTech Group Pte. Ltd., Singapore"));
+    }
+    const page = await previewPage(new URL("https://x.test/api/account/hooks/email-preview?kind=signup")).text();
+    assert.ok(page.includes("Your MusTech account code"));
+    assert.equal(previewPage(new URL("https://x.test/p?kind=<script>")).status, 200);
+    assert.ok(!(await previewPage(new URL("https://x.test/p?kind=%3Cscript%3E")).text()).includes("<script>"));
+  });
+});

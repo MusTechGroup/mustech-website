@@ -21,3 +21,14 @@ ACCOUNT_KEY_PEPPER=
 #   select identity.issue_account_server_key();
 # which shows it once. See serverRpc() in functions/api/account/_lib/supabase.ts.
 ACCOUNT_SERVER_KEY=
+
+# The Send Email hook (the sign-in service calls /api/account/hooks/send-email to have a code email sent).
+# The signing secret exactly as the Supabase dashboard shows it, starting "v1,whsec_".
+ACCOUNT_EMAIL_HOOK_SECRET=
+
+# Cloudflare Email Service. The token needs the right to send email and nothing else.
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_EMAIL_TOKEN=
+
+# Optional. The sender's address; it must be on send.mustechgroup.com (the root domain's mail is Google's).
+# ACCOUNT_EMAIL_FROM=account@send.mustechgroup.com
