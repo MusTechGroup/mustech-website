@@ -78,7 +78,7 @@ function html(l: Letter): string {
     `<tr><td style="padding:36px 24px 44px;">` +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:480px;">` +
     `<tr><td style="font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">` +
-    `<img src="${EMBLEM}" width="36" height="36" alt="MusTech" style="display:block;border:0;margin:0 0 28px;">` +
+    `<img src="${EMBLEM}" width="50" height="36" alt="MusTech" style="display:block;border:0;width:50px;height:36px;margin:0 0 28px;">` +
     `<h1 style="margin:0 0 18px;font-family:'Lao MN','Iowan Old Style',Georgia,serif;font-size:26px;line-height:1.25;font-weight:400;color:#233219;">${esc(l.heading)}</h1>` +
     l.lines.map(para).join("") +
     code +
