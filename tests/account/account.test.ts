@@ -738,6 +738,37 @@ describe("send-email hook", () => {
     }
   });
 
+  it("turns a stranger away before reading the body or saying anything about its settings (R2K-05)", async () => {
+    const url = "https://x.test/api/account/hooks/send-email";
+    const w = hookWorld();
+    for (const secret of [undefined, HOOK_SECRET]) {
+      const res = await handleHook(new Request(url, { method: "POST", body: "x" }), { ...w.deps, secret });
+      assert.equal(res.status, 401);
+      assert.ok(!(await res.text()).includes("configured"));
+    }
+    const big = "a".repeat(70 * 1024);
+    const h = await sign(big, T0, "msg_big");
+    assert.equal((await handleHook(new Request(url, { method: "POST", body: big, headers: h }), w.deps)).status, 413);
+    // A body longer than it says it is: reading stops at the limit.
+    const lying = new Request(url, { method: "POST", body: big, headers: { ...h, "content-length": "10" } });
+    assert.equal((await handleHook(lying, w.deps)).status, 413);
+    assert.equal(w.sent.length + w.reports.length, 0);
+  });
+
+  it("no answer ever carries Retry-After, so a failed send is never sent back as a copy (R2K-02)", async () => {
+    const body = hookBody("signup");
+    for (const mode of ["ok", "fail", "none"] as const) {
+      const w = hookWorld(mode);
+      assert.equal((await post(w, body)).headers.get("Retry-After"), null);
+    }
+    seenDown.on = true;
+    try {
+      assert.equal((await post(hookWorld(), body)).headers.get("Retry-After"), null);
+    } finally {
+      seenDown.on = false;
+    }
+  });
+
   it("reports after the answer when it can, so a slow log never holds the hook up (S2K-07)", async () => {
     const w = hookWorld("fail");
     const held: Promise<unknown>[] = [];
@@ -759,7 +790,7 @@ describe("send-email hook", () => {
     assert.equal((await post(w, hookBody("password_changed_notification", { token: "" }))).status, 200);
     assert.ok(w.sent[0].text.includes("mustechgroup.com/account") && !/\d{6}/.test(w.sent[0].text));
     // The address is plain text to type, never a link, and mail programs are kept from making it one.
-    assert.ok(w.sent[0].html.includes('<a style="color:#233219;text-decoration:none;">mustechgroup.com/account</a>') && !w.sent[0].html.includes("href="));
+    assert.ok(w.sent[0].html.includes("mustechgroup<span>.</span>com<span>/</span>account") && !w.sent[0].html.includes("mustechgroup.com/account") && !/href=|<a /.test(w.sent[0].html));
   });
 
   it("sends through Cloudflare from send.mustechgroup.com only, and keeps the token and the address out of the logs", async () => {
@@ -791,5 +822,39 @@ describe("send-email hook", () => {
     assert.ok(page.includes("Your MusTech account code"));
     assert.equal(previewPage(new URL("https://x.test/p?kind=<script>")).status, 200);
     assert.ok(!(await previewPage(new URL("https://x.test/p?kind=%3Cscript%3E")).text()).includes("<script>"));
+  });
+});
+
+describe("slice 2 review, round 2", () => {
+  const unconfirmed = (url: string) => (url.includes("grant_type=password") ? j(400, { error_code: "email_not_confirmed" }) : null);
+
+  it("an unconfirmed sign-in past the email cap says wait, and sends nothing (R2K-03)", async () => {
+    const { f, seen } = fakeNet((url, body) => {
+      if (url.endsWith("/rpc/note_attempt") && body.p_kind === "sign_up") return j(200, { allowed: false, wait_seconds: 900, attempts: 4, max_attempts: 3 });
+      return rpcAnswer(url, body) ?? unconfirmed(url) ?? j(200, {});
+    });
+    const res = await handle(req("sign-in", { body: { email: "a@example.test", password: "right-password-1" } }), depsFor(ENV, f) as Deps);
+    assert.equal(res.status, 429);
+    assert.equal(((await res.json()) as { retry_after_seconds: number }).retry_after_seconds, 900);
+    assert.ok(!seen.some((s) => s.url.includes("/auth/v1/resend")));
+  });
+
+  it("an unconfirmed sign-in whose code email fails says try again (S2K-06)", async () => {
+    const { f } = fakeNet((url, body) => rpcAnswer(url, body) ?? unconfirmed(url) ?? (url.includes("/auth/v1/resend") ? j(500, {}) : j(200, {})));
+    const res = await handle(req("sign-in", { body: { email: "a@example.test", password: "right-password-1" } }), depsFor(ENV, f) as Deps);
+    assert.equal(res.status, 503);
+  });
+
+  it("a right password still signs in when the count cannot be cleared (S2K-11)", async () => {
+    const { f, seen } = fakeNet((url, body) => {
+      if (url.endsWith("/rpc/clear_attempts")) return j(500, {});
+      if (url.includes("grant_type=password")) return j(200, { access_token: "at.e30.x", refresh_token: "rt", expires_in: 3600, user: { id: "u" } });
+      return rpcAnswer(url, body) ?? j(200, {});
+    });
+    const res = await handle(req("sign-in", { body: { email: "a@example.test", password: "right-password-1" } }), depsFor(ENV, f) as Deps);
+    assert.equal(res.status, 200);
+    const report = seen.filter((s) => s.url.endsWith("/rpc/report_failure")).map((s) => JSON.parse(s.body));
+    assert.ok(report.some((r) => r.p_error_type === "attempt_clear_failed"));
+    assert.ok(report.every((r) => !("p_service" in r)));
   });
 });

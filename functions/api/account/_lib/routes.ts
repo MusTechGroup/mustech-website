@@ -209,7 +209,9 @@ async function signIn(req: Request, deps: Deps, body: Record<string, unknown>): 
     // The right password for an account whose email was never confirmed: send a fresh code, finish on /confirm.
     await clearAfterSuccess(deps, "sign_in_net", netKey, "sign_in_unconfirmed");
     const cap = await deps.limiter.note("sign_up", key);
-    if (cap.allowed) {
+    // R2K-03: past the cap no email goes, so say "wait" rather than send the person to look for one.
+    if (!cap.allowed) return rateLimited(cap.wait_seconds);
+    {
       // S2K-06: the password was right, so there is nothing to hide here. If the code email did not go, say
       // so ("try again in a few minutes") instead of sending the person to wait for it.
       const s = await deps.backend.resendSignUpCode(email);
@@ -384,7 +386,8 @@ async function deleteAccount(req: Request, deps: Deps, body: Record<string, unkn
     return withRefresh(rateLimited(60), got.refreshed);
   }
   if (check.kind !== "ok") throw new ServiceError(failedCode(check));
-  await deps.limiter.clear("sign_in_net", netKey);
+  // R2K-01: a failure to clear must not skip the logout below and leave the check's session behind.
+  await clearAfterSuccess(deps, "sign_in_net", netKey, "delete");
   // The check made a second session; end it at once so it never shows as a device.
   const out = await deps.backend.logout(check.value.access_token);
   if (out.kind !== "ok") await deps.reporter.report("delete_check_logout_failed", { reason: failedCode(out) });

@@ -22,6 +22,7 @@ export interface HookPayload {
 }
 
 const ACCOUNT_ADDRESS = "mustechgroup.com/account";
+const ADDRESS_HTML = "mustechgroup<span>.</span>com<span>/</span>account";
 const EMBLEM = "https://mustechgroup.com/brand/mustech-emblem-trim.png";
 const FOOT_CODE = "Nobody at MusTech will ever ask you for this code.";
 const FOOT_NO_LINK = "This email has no sign-in link on purpose. Type the address yourself.";
@@ -62,11 +63,11 @@ interface Letter {
 const P = "margin:0 0 14px;font-size:16px;line-height:1.6;color:#233219;";
 
 function html(l: Letter): string {
-  // The account's address is wrapped in an anchor with NO href: mail programs turn a bare address into a link
-  // of their own, which would sit oddly above "this email has no sign-in link" (S2K-10). It stays plain text
-  // to read and to type.
-  const para = (s: string) =>
-    `<p style="${P}">${esc(s).split(ACCOUNT_ADDRESS).join(`<a style="color:#233219;text-decoration:none;">${ACCOUNT_ADDRESS}</a>`)}</p>`;
+  // Mail programs turn a bare address into a link of their own, which would sit oddly above "this email has
+  // no sign-in link" (S2K-10, R2K-04). The dot and the slash are each put in a span of their own to break
+  // the pattern they look for; the address still reads, copies, and types as plain text. Not yet checked in
+  // a real Gmail or Apple Mail inbox: the first live run does that.
+  const para = (s: string) => `<p style="${P}">${esc(s).split(ACCOUNT_ADDRESS).join(ADDRESS_HTML)}</p>`;
   const code = l.code
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 22px;">` +
       `<tr><td style="border-top:1px solid #dcd9cb;border-bottom:1px solid #dcd9cb;padding:20px 0;">` +
@@ -131,7 +132,8 @@ const codeLetters: Record<string, Omit<Letter, "code">> = {
     heading: "Your sign-in code",
     lines: ["Type this code on the MusTech account sign-in page."],
     // S2K-10: anyone can ask for this email for any address, so it must not say a password was taken.
-    after: [LASTS, "If you are not signing in just now, ignore this email. Nobody can sign in without this code."],
+    // R2K-07: calm for one stray email, with something to do if they keep coming.
+    after: [LASTS, `If you are not signing in just now, you can ignore this email. If several of these arrive that you did not ask for, change your password at ${ACCOUNT_ADDRESS}.`],
   },
   reauthentication: {
     subject: "Your MusTech account code",

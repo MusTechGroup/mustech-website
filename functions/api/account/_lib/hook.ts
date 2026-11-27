@@ -139,6 +139,31 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** The body, or null once it passes `max` bytes. Stops reading there, so an oversized post is not held in memory. */
+async function readCapped(req: Request, max: number): Promise<Uint8Array | null> {
+  if (!req.body) return new Uint8Array(0);
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 export async function handleHook(req: Request, d: HookDeps): Promise<Response> {
   if (req.method !== "POST") return refuse(405, "method_not_allowed");
   const report = async (type: string, payload: Record<string, string | number | boolean>) => {
@@ -146,9 +171,16 @@ export async function handleHook(req: Request, d: HookDeps): Promise<Response> {
     if (d.later) d.later(work);
     else await work;
   };
-  const body = await req.text();
-  if (body.length > MAX_BODY_BYTES) return refuse(413, "too_large");
+  // R2K-05: a stranger's call is turned away before anything is read or said about this server's settings.
   const id = req.headers.get("webhook-id");
+  if (!id || !req.headers.get("webhook-timestamp") || !req.headers.get("webhook-signature")) {
+    return refuse(401, "signature_not_valid");
+  }
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isFinite(declared) || declared > MAX_BODY_BYTES) return refuse(413, "too_large");
+  const bytes = await readCapped(req, MAX_BODY_BYTES);
+  if (bytes === null) return refuse(413, "too_large");
+  const body = new TextDecoder().decode(bytes);
   if (!hookKey(d.secret)) {
     // The server's own setting is missing or broken (S2K-11): every call would be refused. Said by its own
     // name on the console. Not written to the database log, because anyone on the internet can post here
@@ -187,6 +219,10 @@ export async function handleHook(req: Request, d: HookDeps): Promise<Response> {
   }
   // A signed call is acted on once. A copy of it (sent again inside its five minutes) is answered as done
   // and sends nothing (S2K-05).
+  // R2K-02: the call is recorded BEFORE the send. That is safe only while the sign-in service never sends the
+  // same call again after a failure, and it does so only for an answer of 429 or 503 that carries a
+  // Retry-After header. So no answer from this function may ever carry Retry-After: a failed send would then
+  // come back, be taken for a copy, and be answered "done" with no email sent.
   let first: boolean;
   try {
     first = await d.firstSeen(await sha256Hex(id));
