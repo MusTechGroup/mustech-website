@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: every /api/account/* request. One router, in _lib/routes.ts.
 // Contract: MusTech-Core/docs/account-stage3/BUILD_SLICE_1.md
 
-import { depsFor, isDemo } from "./_lib/deps.ts";
+import { depsFor, hookFirstSeenFor, isDemo } from "./_lib/deps.ts";
 import { handleHook, previewPage, senderFor } from "./_lib/hook.ts";
 import { handle, routeName } from "./_lib/routes.ts";
 import type { Env } from "./_lib/types.ts";
@@ -9,6 +9,8 @@ import type { Env } from "./_lib/types.ts";
 interface PagesContext {
   request: Request;
   env: Env;
+  /** Cloudflare's: keeps work running after the answer has gone. Absent in tests. */
+  waitUntil?: (work: Promise<unknown>) => void;
 }
 
 export const onRequest = async (context: PagesContext): Promise<Response> => {
@@ -30,6 +32,8 @@ export const onRequest = async (context: PagesContext): Promise<Response> => {
       send: senderFor(context.env),
       reporter: deps.reporter,
       now: deps.now,
+      firstSeen: hookFirstSeenFor(context.env),
+      later: context.waitUntil ? (work) => context.waitUntil!(work) : undefined,
     });
   }
   const res = await handle(context.request, deps);

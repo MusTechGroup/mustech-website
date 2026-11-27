@@ -67,6 +67,20 @@ async function networkKey(req: Request, deps: Deps, email: string): Promise<stri
   return emailNetworkKey(deps.pepper, email, net ?? "none");
 }
 
+/**
+ * Clears a count after a sign-in, a code, or a reset has ALREADY succeeded (review S2K-11). If the clearing
+ * fails, the success stands: the person is not turned away and a used code is not wasted. The count then
+ * runs out with its window, and the failure is reported.
+ */
+async function clearAfterSuccess(deps: Deps, kind: "sign_in_net" | "code", key: string, route: string): Promise<void> {
+  try {
+    await deps.limiter.clear(kind, key);
+  } catch (err) {
+    const reason = err instanceof Error && "code" in err && typeof (err as { code: unknown }).code === "string" ? (err as { code: string }).code : "exception";
+    await deps.reporter.report("attempt_clear_failed", { route, kind, reason });
+  }
+}
+
 function rateLimited(wait: number): Answer {
   return fail("rate_limited", { retry_after_seconds: wait });
 }
@@ -160,7 +174,7 @@ async function confirm(req: Request, deps: Deps, body: Record<string, unknown>):
 
   const r = await deps.backend.verifyEmailCode(email, code, req.headers.get("User-Agent") ?? "");
   if (r.kind === "ok") {
-    await deps.limiter.clear("code", key);
+    await clearAfterSuccess(deps, "code", key, "confirm");
     const a = ok();
     setSessionCookies(a, r.value);
     setLastUsed(a, "code");
@@ -193,11 +207,17 @@ async function signIn(req: Request, deps: Deps, body: Record<string, unknown>): 
   }
   if (r.kind === "email_not_confirmed") {
     // The right password for an account whose email was never confirmed: send a fresh code, finish on /confirm.
-    await deps.limiter.clear("sign_in_net", netKey);
+    await clearAfterSuccess(deps, "sign_in_net", netKey, "sign_in_unconfirmed");
     const cap = await deps.limiter.note("sign_up", key);
     if (cap.allowed) {
+      // S2K-06: the password was right, so there is nothing to hide here. If the code email did not go, say
+      // so ("try again in a few minutes") instead of sending the person to wait for it.
       const s = await deps.backend.resendSignUpCode(email);
-      if (s.kind !== "ok") await deps.reporter.report("resend_failed", { route: "sign_in", reason: failedCode(s) });
+      if (s.kind === "rate_limited") {
+        await deps.reporter.report("auth_rate_limited", { route: "sign_in_unconfirmed" });
+        return rateLimited(60);
+      }
+      if (s.kind !== "ok") throw new ServiceError(failedCode(s));
     }
     return ok({ next: "confirm" });
   }
@@ -207,7 +227,7 @@ async function signIn(req: Request, deps: Deps, body: Record<string, unknown>): 
   }
   if (r.kind !== "ok") throw new ServiceError(failedCode(r));
 
-  await deps.limiter.clear("sign_in_net", netKey);
+  await clearAfterSuccess(deps, "sign_in_net", netKey, "sign_in");
   const demoSecond = deps.backend.demo && /\+second@/i.test(email);
   if (demoSecond || (await deps.limiter.reached("sign_in_fail", key))) {
     // Several networks are guessing at this address: the password alone is not enough. The session just made
@@ -237,7 +257,10 @@ async function resetRequest(_req: Request, deps: Deps, body: Record<string, unkn
     if (r.kind === "rate_limited") await deps.reporter.report("auth_rate_limited", { route: "reset_request" });
     else if (r.kind !== "ok") await deps.reporter.report("reset_send_failed", { reason: failedCode(r) });
   }
-  return ok(); // always: past the limit, or not an account, the answer is the same
+  // Always the same answer: past the limit, not an account, or an email that failed to go. Saying "the email
+  // failed" would tell a stranger the address has an account (an email is only tried for one that does), so
+  // the failure is reported instead, and the page tells everyone to ask again if nothing arrives (S2K-06).
+  return ok();
 }
 
 async function resetConfirm(req: Request, deps: Deps, body: Record<string, unknown>): Promise<Answer> {
@@ -261,7 +284,7 @@ async function resetConfirm(req: Request, deps: Deps, body: Record<string, unkno
     return rateLimited(60);
   }
   if (r.kind !== "ok") throw new ServiceError(failedCode(r));
-  await deps.limiter.clear("code", key);
+  await clearAfterSuccess(deps, "code", key, "reset_confirm");
 
   const set = await deps.backend.setPassword(r.value.access_token, password, deps.now().toISOString());
   if (set.kind !== "ok") {

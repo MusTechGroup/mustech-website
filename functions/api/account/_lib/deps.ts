@@ -57,6 +57,26 @@ export function depsFor(env: Env, fetchFn: typeof fetch = fetch): Deps | Respons
   };
 }
 
+/**
+ * The Send Email hook's "have I acted on this call already?" check: account_server.hook_call_first_seen,
+ * through the account-server key. Throws when the database cannot be reached or refuses.
+ */
+export function hookFirstSeenFor(env: Env, fetchFn: typeof fetch = fetch): (idHash: string) => Promise<boolean> {
+  const serverRpc = makeServerRpc({
+    url: (env.SUPABASE_URL ?? "").replace(/\/+$/, ""),
+    anonKey: env.SUPABASE_ANON_KEY ?? "",
+    serverKey: env.ACCOUNT_SERVER_KEY ?? "",
+    fetch: fetchFn,
+  });
+  return async (idHash) => {
+    const res = await serverRpc("hook_call_first_seen", { p_id_hash: idHash });
+    if (!res.ok) throw new Error(`seen_http_${res.status}`);
+    const v: unknown = await res.json();
+    if (typeof v !== "boolean") throw new Error("seen_bad_answer");
+    return v;
+  };
+}
+
 /** For tests: forget the demo world. */
 export function resetDemoWorld() {
   demoWorld = null;

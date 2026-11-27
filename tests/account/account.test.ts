@@ -583,9 +583,19 @@ function hookWorld(send: "ok" | "fail" | "none" = "ok") {
             },
       reporter: { report: async (type: string, payload: Record<string, unknown> = {}) => void reports.push({ type, payload }) },
       now: () => new Date(T0 * 1000),
+      firstSeen: async (idHash: string) => {
+        if (seenDown.on) throw new Error("seen_http_503");
+        assert.match(idHash, /^[0-9a-f]{64}$/);
+        if (seenIds.has(idHash)) return false;
+        seenIds.add(idHash);
+        return true;
+      },
     },
   };
 }
+const seenIds = new Set<string>();
+const seenDown = { on: false };
+let msgN = 0;
 
 const hookBody = (type: string, extra: Record<string, unknown> = {}, user: Record<string, unknown> = {}) =>
   JSON.stringify({
@@ -595,7 +605,7 @@ const hookBody = (type: string, extra: Record<string, unknown> = {}, user: Recor
 
 async function post(w: ReturnType<typeof hookWorld>, body: string, headers?: Record<string, string>) {
   return handleHook(
-    new Request("https://mustechgroup.com/api/account/hooks/send-email", { method: "POST", body, headers: headers ?? (await sign(body)) }),
+    new Request("https://mustechgroup.com/api/account/hooks/send-email", { method: "POST", body, headers: headers ?? (await sign(body, T0, `msg_auto_${++msgN}`)) }),
     w.deps,
   );
 }
@@ -612,7 +622,7 @@ describe("send-email hook", () => {
       assert.equal(m.to, "nurul.huda@example.test");
       assert.ok(m.text.includes("482913") && m.html.includes("482913"));
       for (const part of [m.subject, m.text, m.html]) {
-        assert.ok(!/hash-abcdef|evil\.example|Nurul|Huda|href=|<a /i.test(part), `${type}: a link, a hash, or a name is in the email`);
+        assert.ok(!/hash-abcdef|evil\.example|Nurul|Huda|href=|https?:/i.test(part.replace("https://mustechgroup.com/brand/mustech-emblem-trim.png", "")), `${type}: a link, a hash, or a name is in the email`);
         assert.ok(!part.includes(String.fromCharCode(0x2014)), "an em-dash");
       }
       assert.ok(!m.subject.includes("482913"), "the code is in the subject");
@@ -640,6 +650,9 @@ describe("send-email hook", () => {
     const w = hookWorld();
     assert.equal((await post(w, body.replace("482913", "111111"), good)).status, 401);
     assert.equal(w.sent.length, 0);
+    // An entry with anything after a second comma is not accepted (S2K-05).
+    const w2 = hookWorld();
+    assert.equal((await post(w2, body, { ...good, "webhook-signature": `${good["webhook-signature"]},extra` })).status, 401);
     assert.equal(await verifyHook(undefined, { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
     assert.equal(await verifyHook("v1,whsec_", { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
     assert.equal(await verifyHook("v1,whsec_!!!!", { id: "a", timestamp: String(T0), signature: "v1,x" }, body, T0), false);
@@ -685,20 +698,68 @@ describe("send-email hook", () => {
     assert.equal((await handleHook(new Request("https://x.test/api/account/hooks/send-email"), w.deps)).status, 405);
   });
 
-  it("a change of address writes to both addresses, each with its own code", async () => {
-    const out = planEmails({
-      user: { email: "old@example.test", new_email: "new@example.test" },
-      email_data: { email_action_type: "email_change", token: "111111", token_new: "222222" },
-    });
-    assert.deepEqual(out.map((m) => m.to), ["new@example.test", "old@example.test"]);
-    assert.ok(out[0].rendered.text.includes("111111") && out[1].rendered.text.includes("222222"));
-    assert.ok(!out[1].rendered.text.includes("new@example.test"));
+  it("a copy of a signed call is answered as done and sends nothing (S2K-05)", async () => {
+    const body = hookBody("signup");
+    const h = await sign(body, T0, "msg_replay");
+    const w = hookWorld();
+    for (let i = 0; i < 5; i++) assert.equal((await post(w, body, h)).status, 200);
+    assert.equal(w.sent.length, 1);
+    assert.equal(w.reports.filter((r) => r.type === "hook_call_repeated").length, 4);
+    // The record cannot be reached: nothing is sent, and the page is told to try again.
+    seenDown.on = true;
+    try {
+      const d = hookWorld();
+      assert.equal((await post(d, body)).status, 503);
+      assert.equal(d.sent.length, 0);
+      assert.equal(d.reports[0].type, "hook_seen_check_failed");
+    } finally {
+      seenDown.on = false;
+    }
+  });
+
+  it("a missing or broken hook secret is named as such, and nothing is sent (S2K-11)", async () => {
+    for (const secret of [undefined, "", "v1,whsec_!!!!", "v1,whsec_c2hvcnQ="]) {
+      const w = hookWorld();
+      const res = await handleHook(
+        new Request("https://x.test/api/account/hooks/send-email", { method: "POST", body: hookBody("signup"), headers: await sign(hookBody("signup")) }),
+        { ...w.deps, secret },
+      );
+      assert.equal(res.status, 503);
+      assert.equal(w.sent.length + w.reports.length, 0);
+    }
+  });
+
+  it("changing the account's email is not built: those kinds are refused and reported, and odd kinds cannot crash it (S2K-01, S2K-10, S2K-11)", async () => {
+    for (const type of ["email_change", "email_changed_notification", "toString", "constructor", "__proto__", "hasOwnProperty"]) {
+      assert.deepEqual(planEmails({ user: { email: "a@example.test" }, email_data: { email_action_type: type, token: "123456" } }), []);
+      const w = hookWorld();
+      assert.equal((await post(w, hookBody(type))).status, 422);
+      assert.equal(w.reports[0].type, "hook_email_kind_unknown");
+    }
+  });
+
+  it("reports after the answer when it can, so a slow log never holds the hook up (S2K-07)", async () => {
+    const w = hookWorld("fail");
+    const held: Promise<unknown>[] = [];
+    let release!: () => void;
+    const slow = new Promise<void>((r) => (release = r));
+    const res = await handleHook(
+      new Request("https://x.test/api/account/hooks/send-email", { method: "POST", body: hookBody("signup"), headers: await sign(hookBody("signup"), T0, "msg_slow") }),
+      { ...w.deps, reporter: { report: async (type: string) => { await slow; w.reports.push({ type, payload: {} }); } }, later: (p) => void held.push(p) },
+    );
+    assert.equal(res.status, 502);
+    assert.equal(w.reports.length, 0);
+    release();
+    await Promise.all(held);
+    assert.equal(w.reports[0].type, "hook_email_failed");
   });
 
   it("a notice has no code and tells the person to type the address themselves", async () => {
     const w = hookWorld();
     assert.equal((await post(w, hookBody("password_changed_notification", { token: "" }))).status, 200);
     assert.ok(w.sent[0].text.includes("mustechgroup.com/account") && !/\d{6}/.test(w.sent[0].text));
+    // The address is plain text to type, never a link, and mail programs are kept from making it one.
+    assert.ok(w.sent[0].html.includes('<a style="color:#233219;text-decoration:none;">mustechgroup.com/account</a>') && !w.sent[0].html.includes("href="));
   });
 
   it("sends through Cloudflare from send.mustechgroup.com only, and keeps the token and the address out of the logs", async () => {

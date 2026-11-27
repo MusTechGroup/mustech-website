@@ -69,8 +69,8 @@ export function rpcReporter(call: (fn: string, args: Record<string, unknown>) =>
       const type = safeCode(errorType) ?? "redacted";
       logLine("error", type, clean);
       try {
+        // The database names the row 'account_server' itself (S2K-02): no service name is sent.
         const res = await call("report_failure", {
-          p_service: SERVICE,
           p_error_type: type,
           p_message: type,
           p_payload: clean,

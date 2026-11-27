@@ -59,11 +59,18 @@ export interface HookHeaders {
   signature: string | null;
 }
 
+/** The secret's key bytes, or null when the setting is missing, not base64, or too short to be a real secret. */
+export function hookKey(secret: string | undefined): Uint8Array<ArrayBuffer> | null {
+  if (!secret) return null;
+  const keyBytes = b64ToBytes(secret.trim().replace(/^v1,/, "").replace(/^whsec_/, ""));
+  return keyBytes && keyBytes.length >= 16 ? keyBytes : null;
+}
+
 /** Whether the sign-in service signed this exact body, recently. */
 export async function verifyHook(secret: string | undefined, h: HookHeaders, body: string, nowSeconds: number): Promise<boolean> {
-  if (!secret || !h.id || !h.timestamp || !h.signature) return false;
-  const keyBytes = b64ToBytes(secret.trim().replace(/^v1,/, "").replace(/^whsec_/, ""));
-  if (!keyBytes || keyBytes.length < 16) return false;
+  if (!h.id || !h.timestamp || !h.signature) return false;
+  const keyBytes = hookKey(secret);
+  if (!keyBytes) return false;
   if (!/^\d{1,12}$/.test(h.timestamp)) return false;
   if (Math.abs(nowSeconds - Number(h.timestamp)) > HOOK_TOLERANCE_SECONDS) return false;
   const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -72,8 +79,9 @@ export async function verifyHook(secret: string | undefined, h: HookHeaders, bod
   // Several signatures may be sent while a secret is being changed: any one may match.
   let ok = false;
   for (const part of h.signature.split(" ")) {
-    const [version, sig] = part.split(",", 2);
-    if (version === "v1" && sig && sameText(sig, expected)) ok = true;
+    // Exactly "v1,<signature>": an entry with anything after a second comma is not one of ours (S2K-05).
+    const pieces = part.split(",");
+    if (pieces.length === 2 && pieces[0] === "v1" && pieces[1] && sameText(pieces[1], expected)) ok = true;
   }
   return ok;
 }
@@ -114,27 +122,54 @@ export interface HookDeps {
   send: Sender | null;
   reporter: Reporter;
   now: () => Date;
+  /**
+   * Records this call's id (hashed) and answers true the first time, false for a copy (S2K-05). Throws when
+   * the record cannot be reached.
+   */
+  firstSeen: (idHash: string) => Promise<boolean>;
+  /**
+   * Runs a report after the answer has gone (Cloudflare's waitUntil), so a slow log never makes the sign-in
+   * service give up on the hook (S2K-07). Left out in tests, where the report is simply awaited.
+   */
+  later?: (work: Promise<unknown>) => void;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(value)));
+  return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function handleHook(req: Request, d: HookDeps): Promise<Response> {
   if (req.method !== "POST") return refuse(405, "method_not_allowed");
+  const report = async (type: string, payload: Record<string, string | number | boolean>) => {
+    const work = d.reporter.report(type, payload);
+    if (d.later) d.later(work);
+    else await work;
+  };
   const body = await req.text();
   if (body.length > MAX_BODY_BYTES) return refuse(413, "too_large");
+  const id = req.headers.get("webhook-id");
+  if (!hookKey(d.secret)) {
+    // The server's own setting is missing or broken (S2K-11): every call would be refused. Said by its own
+    // name on the console. Not written to the database log, because anyone on the internet can post here
+    // and each post would add a row.
+    logLine("error", "hook_secret_invalid", { secret_set: Boolean(d.secret) });
+    return refuse(503, "hook_not_configured");
+  }
   const ok = await verifyHook(
     d.secret,
-    { id: req.headers.get("webhook-id"), timestamp: req.headers.get("webhook-timestamp"), signature: req.headers.get("webhook-signature") },
+    { id, timestamp: req.headers.get("webhook-timestamp"), signature: req.headers.get("webhook-signature") },
     body,
     Math.floor(d.now().getTime() / 1000),
   );
-  if (!ok) {
-    // Not reported to the database: anyone on the internet can post here, and a stranger must not be able
-    // to fill the log. The console line is enough to see a wrong secret during set-up.
-    logLine("warn", "hook_signature_refused", { secret_set: Boolean(d.secret) });
+  if (!ok || !id) {
+    // Not reported to the database, for the same reason: a stranger must not be able to fill the log.
+    logLine("warn", "hook_signature_refused", {});
     return refuse(401, "signature_not_valid");
   }
   const payload = parsePayload(body);
   if (!payload) {
-    await d.reporter.report("hook_bad_payload", {});
+    await report("hook_bad_payload", {});
     return refuse(400, "bad_payload");
   }
   const kind = payload.email_data.email_action_type ?? "";
@@ -143,19 +178,32 @@ export async function handleHook(req: Request, d: HookDeps): Promise<Response> {
   if (mails.length === 0) {
     // An email kind this server does not write, or a letter that would have a hole in it. Refused, so the
     // person sees "try again" on the page instead of waiting for an email that never comes.
-    await d.reporter.report(knownKind(kind) ? "hook_email_incomplete" : "hook_email_kind_unknown", { kind: kindCode });
+    await report(knownKind(kind) ? "hook_email_incomplete" : "hook_email_kind_unknown", { kind: kindCode });
     return refuse(422, "no_email_for_this_kind");
   }
   if (!d.send) {
-    await d.reporter.report("hook_sender_not_configured", { kind: kindCode });
+    await report("hook_sender_not_configured", { kind: kindCode });
     return refuse(503, "sender_not_configured");
   }
-  for (const mail of mails) {
-    const r = await d.send(mail);
-    if (r.kind !== "sent") {
-      await d.reporter.report("hook_email_failed", { kind: kindCode, reason: r.code });
-      return refuse(502, "email_not_sent");
-    }
+  // A signed call is acted on once. A copy of it (sent again inside its five minutes) is answered as done
+  // and sends nothing (S2K-05).
+  let first: boolean;
+  try {
+    first = await d.firstSeen(await sha256Hex(id));
+  } catch (err) {
+    await report("hook_seen_check_failed", { kind: kindCode, reason: err instanceof Error ? err.name : "error" });
+    return refuse(503, "seen_check_failed");
+  }
+  if (!first) {
+    await report("hook_call_repeated", { kind: kindCode });
+    return json(200, {});
+  }
+  // All at once, so the whole send fits inside one time limit whatever the number of letters (S2K-07).
+  const results = await Promise.all(mails.map((mail) => d.send!(mail)));
+  const failed = results.find((r) => r.kind !== "sent");
+  if (failed && failed.kind === "failed") {
+    await report("hook_email_failed", { kind: kindCode, reason: failed.code });
+    return refuse(502, "email_not_sent");
   }
   return json(200, {});
 }

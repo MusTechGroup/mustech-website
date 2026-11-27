@@ -17,8 +17,8 @@ export interface AccountEmail {
 
 /** What the sign-in service posts to the Send Email hook (the parts used here). */
 export interface HookPayload {
-  user: { email?: string; new_email?: string };
-  email_data: { token?: string; token_new?: string; email_action_type?: string };
+  user: { email?: string };
+  email_data: { token?: string; email_action_type?: string };
 }
 
 const ACCOUNT_ADDRESS = "mustechgroup.com/account";
@@ -62,7 +62,11 @@ interface Letter {
 const P = "margin:0 0 14px;font-size:16px;line-height:1.6;color:#233219;";
 
 function html(l: Letter): string {
-  const para = (s: string) => `<p style="${P}">${esc(s)}</p>`;
+  // The account's address is wrapped in an anchor with NO href: mail programs turn a bare address into a link
+  // of their own, which would sit oddly above "this email has no sign-in link" (S2K-10). It stays plain text
+  // to read and to type.
+  const para = (s: string) =>
+    `<p style="${P}">${esc(s).split(ACCOUNT_ADDRESS).join(`<a style="color:#233219;text-decoration:none;">${ACCOUNT_ADDRESS}</a>`)}</p>`;
   const code = l.code
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 22px;">` +
       `<tr><td style="border-top:1px solid #dcd9cb;border-bottom:1px solid #dcd9cb;padding:20px 0;">` +
@@ -126,19 +130,14 @@ const codeLetters: Record<string, Omit<Letter, "code">> = {
     subject: "Your MusTech account sign-in code",
     heading: "Your sign-in code",
     lines: ["Type this code on the MusTech account sign-in page."],
-    after: [LASTS, `If you are not signing in just now, somebody may have your password. Go to ${ACCOUNT_ADDRESS} and change it.`],
+    // S2K-10: anyone can ask for this email for any address, so it must not say a password was taken.
+    after: [LASTS, "If you are not signing in just now, ignore this email. Nobody can sign in without this code."],
   },
   reauthentication: {
     subject: "Your MusTech account code",
     heading: "Confirm it is you",
     lines: ["Type this code on the MusTech account page to confirm the change you are making."],
     after: [LASTS, `If you are not making a change, go to ${ACCOUNT_ADDRESS} and change your password.`],
-  },
-  email_change: {
-    subject: "Confirm your new email for your MusTech account",
-    heading: "Confirm your new email",
-    lines: ["Type this code on the MusTech account page to use this address for your account."],
-    after: [LASTS, IGNORE],
   },
 };
 
@@ -150,58 +149,42 @@ const notices: Record<string, { subject: string; heading: string; line: string }
     heading: "Your password was changed",
     line: "The password for your MusTech account was just changed.",
   },
-  email_changed_notification: {
-    subject: "Your MusTech account email was changed",
-    heading: "Your email was changed",
-    line: "The email address for your MusTech account was just changed.",
-  },
 };
 
 const isCode = (t: string | undefined): t is string => typeof t === "string" && /^\d{6}$/.test(t);
 
 /** The kinds this server writes an email for. Anything else is reported, never guessed at. */
 export function knownKind(type: string): boolean {
-  return type in codeLetters || type in notices;
+  return Object.hasOwn(codeLetters, type) || Object.hasOwn(notices, type);
 }
 
 /**
- * The emails one hook call asks for: none, one, or two (a change of address writes to both). An unknown
- * kind, a missing address, or a code that is not six digits returns [] and the route reports it, so the
- * person is never sent a letter with a hole in it.
+ * The emails one hook call asks for: none or one. An unknown kind, a missing address, or a code that is not
+ * six digits returns [] and the route reports it, so the person is never sent a letter with a hole in it.
+ *
+ * Changing the account's email is not built yet, so "email_change" and "email_changed_notification" are
+ * unknown kinds here on purpose (review S2K-01, S2K-10). When it is built: with both addresses confirming,
+ * the sign-in service's `token` belongs to the CURRENT address and `token_new` to the NEW one (only the two
+ * hashes are named the other way round); check that against its documentation again at that time.
  */
 export function planEmails(p: HookPayload): AccountEmail[] {
   const type = p.email_data.email_action_type ?? "";
   const email = (p.user.email ?? "").trim();
-  const newEmail = (p.user.new_email ?? "").trim();
-  const one = (to: string, l: Letter | null): AccountEmail[] => (l && EMAIL_RE.test(to) ? [{ to, rendered: render(l) }] : []);
-  const withCode = (kind: string, code: string | undefined): Letter | null =>
-    isCode(code) ? { ...codeLetters[kind], code } : null;
-
-  if (type === "email_change") {
-    // The sign-in service names these the other way round: with both addresses confirming, the CURRENT
-    // address gets token_new and the NEW address gets token. With one, the new address gets token.
-    const out = one(newEmail || email, withCode("email_change", p.email_data.token));
-    if (p.email_data.token_new && newEmail && email && newEmail !== email) {
-      out.push(...one(email, isCode(p.email_data.token_new) ? {
-        subject: "Confirm the change of email on your MusTech account",
-        heading: "Confirm your email change",
-        lines: ["Your MusTech account is changing its email address. Type this code on the MusTech account page so we know the change is yours."],
-        code: p.email_data.token_new,
-        after: [LASTS, `If you are not changing your email, go to ${ACCOUNT_ADDRESS} and change your password.`],
-      } : null));
-    }
-    return out;
+  if (!EMAIL_RE.test(email)) return [];
+  if (Object.hasOwn(codeLetters, type)) {
+    return isCode(p.email_data.token) ? [{ to: email, rendered: render({ ...codeLetters[type], code: p.email_data.token }) }] : [];
   }
-  if (type in codeLetters) return one(email, withCode(type, p.email_data.token));
-  const n = notices[type];
-  if (n) return one(email, { subject: n.subject, heading: n.heading, lines: [n.line, NOTICE_TAIL], code: null, after: [] });
+  if (Object.hasOwn(notices, type)) {
+    const n = notices[type];
+    return [{ to: email, rendered: render({ subject: n.subject, heading: n.heading, lines: [n.line, NOTICE_TAIL], code: null, after: [] }) }];
+  }
   return [];
 }
 
 /** Sample letters for the local preview (demo mode only). The code is the demo code. */
 export function sampleEmail(kind: string): Rendered | null {
   const out = planEmails({
-    user: { email: "nurul.huda@example.test", new_email: kind === "email_change" ? "nurul.new@example.test" : undefined },
+    user: { email: "nurul.huda@example.test" },
     email_data: { token: "123456", email_action_type: kind },
   });
   return out[0]?.rendered ?? null;
