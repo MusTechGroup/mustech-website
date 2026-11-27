@@ -10,8 +10,8 @@ export interface Env {
   SUPABASE_ANON_KEY?: string;
   /** Secret for the HMAC of an email or a network before it reaches the attempt limits. */
   ACCOUNT_KEY_PEPPER?: string;
-  /** K9: secret used to sign the short-lived identity_account_worker token. See workerRpc(). */
-  ACCOUNT_WORKER_JWT_SECRET?: string;
+  /** K9: this server's own key (mtas_ and 64 hex), made by identity.issue_account_server_key(). See serverRpc(). */
+  ACCOUNT_SERVER_KEY?: string;
 }
 
 /** Attempt kinds, exactly as identity.attempt_limits allows them. */
@@ -22,14 +22,14 @@ export interface AttemptAnswer {
   wait_seconds: number;
 }
 
-/** The three attempt functions. Real: identity.* through workerRpc(). Demo: in memory. */
+/** The three attempt functions. Real: account_server.* through serverRpc(). Demo: in memory. */
 export interface Limiter {
   note(kind: AttemptKind, keyHash: string): Promise<AttemptAnswer>;
   reached(kind: AttemptKind, keyHash: string): Promise<boolean>;
   clear(kind: AttemptKind, keyHash: string): Promise<void>;
 }
 
-/** Reports a failure to Mizan (identity.report_failure). Codes only: never an email, password, or address. */
+/** Reports a failure to Mizan (account_server.report_failure, which writes identity.mizan_audit_logs). Codes only: never an email, password, or address. */
 export interface Reporter {
   report(errorType: string, payload?: Record<string, string | number | boolean>): Promise<void>;
 }

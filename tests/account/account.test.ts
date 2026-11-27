@@ -9,7 +9,7 @@ import { DEMO_CODE, DEMO_PASSWORD } from "../../functions/api/account/_lib/demo.
 import { handle } from "../../functions/api/account/_lib/routes.ts";
 import { networkOf } from "../../functions/api/account/_lib/network.ts";
 import { safeCode, safePayload } from "../../functions/api/account/_lib/report.ts";
-import { makeWorkerRpc } from "../../functions/api/account/_lib/supabase.ts";
+import { makeServerRpc } from "../../functions/api/account/_lib/supabase.ts";
 import type { Deps } from "../../functions/api/account/_lib/types.ts";
 
 const ORIGIN = "https://mustechgroup.com";
@@ -340,7 +340,7 @@ const ENV = {
   SUPABASE_URL: "https://test-project.supabase.co",
   SUPABASE_ANON_KEY: "anon-test-key",
   ACCOUNT_KEY_PEPPER: "test-pepper-0123456789abcdef0123456789",
-  ACCOUNT_WORKER_JWT_SECRET: "test-worker-secret-0123456789abcdef0123",
+  ACCOUNT_SERVER_KEY: `mtas_${"ab".repeat(32)}`,
 };
 
 const j = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -373,7 +373,7 @@ describe("real mode (fake network)", () => {
     assert.deepEqual(await json(answers[0]), await json(answers[1]));
   });
 
-  it("calls the attempt functions with the right kinds and 64-hex keys, through the worker role", async () => {
+  it("calls the attempt functions with the right kinds and 64-hex keys, through the account-server key", async () => {
     const { f, seen } = fakeNet((url, body) => rpcAnswer(url, body) ?? (url.includes("grant_type=password") ? j(400, { error_code: "invalid_credentials" }) : j(500, {})));
     const d = depsFor(ENV, f) as Deps;
     await handle(req("sign-in", { body: { email: "Nurul.Huda@gmail.com", password: "wrong" } }), d);
@@ -387,10 +387,11 @@ describe("real mode (fake network)", () => {
     );
     for (const s of rpcs) {
       assert.match(JSON.parse(s.body).p_key_hash, /^[0-9a-f]{64}$/);
-      assert.equal(s.headers.get("Content-Profile"), "identity");
-      const payload = JSON.parse(Buffer.from(s.headers.get("Authorization")!.split(".")[1], "base64url").toString());
-      assert.equal(payload.role, "identity_account_worker");
-      assert.ok(payload.exp - payload.iat <= 60);
+      assert.equal(s.headers.get("Content-Profile"), "account_server");
+      assert.equal(s.headers.get("x-mustech-server-key"), ENV.ACCOUNT_SERVER_KEY);
+      assert.equal(s.headers.get("apikey"), ENV.SUPABASE_ANON_KEY);
+      // No token of any kind: the database must see the public role, never a signed role.
+      assert.equal(s.headers.get("Authorization"), null);
     }
     // Different keys for address+network and address alone.
     assert.notEqual(JSON.parse(rpcs[0].body).p_key_hash, JSON.parse(rpcs[1].body).p_key_hash);
@@ -521,11 +522,29 @@ describe("helpers", () => {
     assert.equal(safeCode("ip_203.0.113.45"), null);
     assert.deepEqual(safePayload({ route: "sign_in", who: "a@b.c", n: 3 }), { route: "sign_in", n: 3, dropped: 1 });
   });
-  it("workerRpc signs a token for identity_account_worker only", async () => {
+  it("serverRpc sends the account-server key to the account_server schema and signs nothing", async () => {
     const { f, seen } = fakeNet(() => j(200, true));
-    await makeWorkerRpc({ url: "https://p.supabase.co", anonKey: "k", workerSecret: "s".repeat(32), fetch: f })("clear_attempts", {});
-    const [h, p] = seen[0].headers.get("Authorization")!.slice(7).split(".");
-    assert.deepEqual(JSON.parse(Buffer.from(h, "base64url").toString()), { alg: "HS256", typ: "JWT" });
-    assert.equal(JSON.parse(Buffer.from(p, "base64url").toString()).role, "identity_account_worker");
+    const key = `mtas_${"cd".repeat(32)}`;
+    await makeServerRpc({ url: "https://p.supabase.co", anonKey: "k", serverKey: key, fetch: f })("clear_attempts", {});
+    assert.equal(seen[0].url, "https://p.supabase.co/rest/v1/rpc/clear_attempts");
+    assert.equal(seen[0].headers.get("x-mustech-server-key"), key);
+    assert.equal(seen[0].headers.get("Content-Profile"), "account_server");
+    assert.equal(seen[0].headers.get("Authorization"), null);
+  });
+  it("a missing or misshapen account-server key leaves the server unavailable, and its value is never logged", async () => {
+    const lines: string[] = [];
+    const orig = { log: console.log, warn: console.warn, error: console.error };
+    console.log = console.warn = console.error = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    try {
+      for (const bad of [undefined, "", "short", "s".repeat(40), `mtas_${"AB".repeat(32)}`, `mtas_${"ab".repeat(31)}`]) {
+        const out = depsFor({ ...ENV, ACCOUNT_SERVER_KEY: bad }, fetch);
+        assert.ok(out instanceof Response, `accepted: ${String(bad)}`);
+        assert.equal((out as Response).status, 503);
+      }
+    } finally {
+      Object.assign(console, orig);
+    }
+    assert.ok(lines.some((l) => l.includes("missing_ACCOUNT_SERVER_KEY")));
+    assert.ok(!lines.some((l) => l.includes("s".repeat(40)) || l.includes("AB".repeat(32))));
   });
 });

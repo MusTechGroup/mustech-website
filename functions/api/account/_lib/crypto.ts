@@ -6,12 +6,6 @@ function toHex(buf: ArrayBuffer): string {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function base64url(bytes: Uint8Array): string {
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
 async function hmacRaw(secret: string, message: string): Promise<ArrayBuffer> {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
     "sign",
@@ -19,7 +13,7 @@ async function hmacRaw(secret: string, message: string): Promise<ArrayBuffer> {
   return crypto.subtle.sign("HMAC", key, enc.encode(message));
 }
 
-/** HMAC-SHA256 as 64 lower-case hex characters, the only shape identity.note_attempt accepts. */
+/** HMAC-SHA256 as 64 lower-case hex characters, the only shape note_attempt accepts. */
 export async function hmacHex(secret: string, message: string): Promise<string> {
   return toHex(await hmacRaw(secret, message));
 }
@@ -40,14 +34,6 @@ export function emailNetworkKey(pepper: string, email: string, network: string):
 
 export async function sha1HexUpper(value: string): Promise<string> {
   return toHex(await crypto.subtle.digest("SHA-1", enc.encode(value))).toUpperCase();
-}
-
-/** Signs a compact HS256 JWT. Used by workerRpc() only. */
-export async function signHs256(secret: string, claims: Record<string, unknown>): Promise<string> {
-  const header = base64url(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
-  const body = base64url(enc.encode(JSON.stringify(claims)));
-  const sig = new Uint8Array(await hmacRaw(secret, `${header}.${body}`));
-  return `${header}.${body}.${base64url(sig)}`;
 }
 
 /**

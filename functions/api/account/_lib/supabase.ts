@@ -2,7 +2,6 @@
 // Only the anon (publishable) key is used here, with the person's own token. The service-role key is never
 // held by this server piece.
 
-import { signHs256 } from "./crypto.ts";
 import { rpcReporter } from "./report.ts";
 import type {
   AccountUser,
@@ -21,7 +20,7 @@ import type {
 export interface RealConfig {
   url: string;
   anonKey: string;
-  workerSecret: string;
+  serverKey: string;
   fetch: typeof fetch;
 }
 
@@ -32,35 +31,28 @@ function signal(): AbortSignal {
 }
 
 /**
- * workerRpc(): the ONLY place that acts as `identity_account_worker`.
+ * serverRpc(): the ONLY place that uses the account-server key (K9, settled 28 November 2026).
  *
- * K9, UNVERIFIED ON A REAL PROJECT. The attempt functions (note_attempt, attempt_limit_reached,
- * clear_attempts) are granted to that role alone. This signs a 60-second HS256 token with
- * `role: identity_account_worker` using ACCOUNT_WORKER_JWT_SECRET, which PostgREST accepts only if that secret
- * is a key the project trusts for HS256 (today: the legacy JWT secret). That secret can mint ANY role, so
- * holding it here is close to holding the service-role key. Once K9 is settled (for example a dedicated
- * signing key, or a database-side login for the role) only this function changes.
+ * The attempt limits and the failure log are reached through four functions in the schema `account_server`
+ * (note_attempt, attempt_limit_reached, clear_attempts, report_failure). The call carries the publishable
+ * key and no person's token, so the database sees the public role, and the header `x-mustech-server-key`
+ * carries this server's own key. The database holds only the SHA-256 of that key and refuses the call
+ * without it. The key opens these four functions and nothing else: it cannot act as a role, read a person,
+ * or read the log. This server never holds the service-role key or a signing secret (rule 01).
  *
- * Also used for identity.report_failure, which is granted to service_role and identity_account_worker only:
- * the server piece may not hold the service-role key (rule 01), so the worker role is the one door left.
+ * UNVERIFIED ON THE REAL PROJECT until the first live run: that the API layer accepts `apikey` alone for a
+ * public-role call, and that `account_server` is in the exposed schemas.
  */
-export function makeWorkerRpc(cfg: RealConfig) {
-  return async function workerRpc(fn: string, args: Record<string, unknown>): Promise<Response> {
-    const now = Math.floor(Date.now() / 1000);
-    const token = await signHs256(cfg.workerSecret, {
-      role: "identity_account_worker",
-      iat: now,
-      exp: now + 60,
-      iss: "mustech-account-server",
-    });
+export function makeServerRpc(cfg: RealConfig) {
+  return async function serverRpc(fn: string, args: Record<string, unknown>): Promise<Response> {
     return cfg.fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: {
         apikey: cfg.anonKey,
-        Authorization: `Bearer ${token}`,
+        "x-mustech-server-key": cfg.serverKey,
         "Content-Type": "application/json",
-        "Content-Profile": "identity",
-        "Accept-Profile": "identity",
+        "Content-Profile": "account_server",
+        "Accept-Profile": "account_server",
       },
       body: JSON.stringify(args),
       signal: signal(),
@@ -77,11 +69,11 @@ export class LimiterError extends Error {
   }
 }
 
-export function realLimiter(workerRpc: ReturnType<typeof makeWorkerRpc>): Limiter {
+export function realLimiter(serverRpc: ReturnType<typeof makeServerRpc>): Limiter {
   async function call(fn: string, kind: AttemptKind, keyHash: string): Promise<unknown> {
     let res: Response;
     try {
-      res = await workerRpc(fn, { p_kind: kind, p_key_hash: keyHash });
+      res = await serverRpc(fn, { p_kind: kind, p_key_hash: keyHash });
     } catch (err) {
       throw new LimiterError(err instanceof Error && err.name === "TimeoutError" ? "limiter_timeout" : "limiter_unreachable");
     }
@@ -106,8 +98,8 @@ export function realLimiter(workerRpc: ReturnType<typeof makeWorkerRpc>): Limite
   };
 }
 
-export function realReporter(workerRpc: ReturnType<typeof makeWorkerRpc>): Reporter {
-  return rpcReporter(workerRpc);
+export function realReporter(serverRpc: ReturnType<typeof makeServerRpc>): Reporter {
+  return rpcReporter(serverRpc);
 }
 
 interface GoTrueError {

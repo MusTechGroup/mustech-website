@@ -15,7 +15,9 @@ SUPABASE_ANON_KEY=
 # attempt limits. Changing it resets every count. Make one with: openssl rand -hex 32
 ACCOUNT_KEY_PEPPER=
 
-# K9, unverified: the secret used to sign the short-lived `identity_account_worker` token (see workerRpc()
-# in functions/api/account/_lib/supabase.ts). Today that means the project's legacy JWT secret, which can mint
-# any role, so treat it like the service-role key. At least 32 characters.
-ACCOUNT_WORKER_JWT_SECRET=
+# K9: this server's own key, "mtas_" and 64 hex characters. It opens the four functions in the schema
+# `account_server` (attempt limits and the failure log) and nothing else. It is NOT a signing secret and NOT
+# the service-role key. The founder makes it in the Supabase SQL editor of the sign-in project with
+#   select identity.issue_account_server_key();
+# which shows it once. See serverRpc() in functions/api/account/_lib/supabase.ts.
+ACCOUNT_SERVER_KEY=

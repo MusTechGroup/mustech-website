@@ -1,4 +1,4 @@
-// Failure reporting (Mizan). Every failure goes to identity.report_failure, and to the console as a short
+// Failure reporting (Mizan). Every failure goes to account_server.report_failure, and to the console as a short
 // line. Neither ever carries an email, a password, a code, a token, or a network address: only short code words.
 
 import type { Reporter } from "./types.ts";
@@ -59,7 +59,7 @@ export function consoleReporter(): Reporter {
 }
 
 /**
- * Real: report_failure through the account worker role, and the console. If the report itself fails, that
+ * Real: report_failure through the account-server key, and the console. If the report itself fails, that
  * failure goes to the console (it cannot go to the database that just refused it).
  */
 export function rpcReporter(call: (fn: string, args: Record<string, unknown>) => Promise<Response>): Reporter {
