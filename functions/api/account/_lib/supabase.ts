@@ -44,8 +44,11 @@ function signal(): AbortSignal {
  * public-role call, and that `account_server` is in the exposed schemas.
  */
 export function makeServerRpc(cfg: RealConfig) {
+  // Called as a plain function, never as a method of cfg: Cloudflare's fetch throws "Illegal invocation"
+  // (a TypeError) when its `this` is another object. Node allows it, so only the live run showed this.
+  const fetchFn = cfg.fetch;
   return async function serverRpc(fn: string, args: Record<string, unknown>): Promise<Response> {
-    return cfg.fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
+    return fetchFn(`${cfg.url}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: {
         apikey: cfg.anonKey,
@@ -134,6 +137,7 @@ function isSession(v: unknown): v is Session {
 }
 
 export function realBackend(cfg: RealConfig): Backend {
+  const fetchFn = cfg.fetch; // plain call, see makeServerRpc
   async function auth(
     path: string,
     init: { method?: string; body?: unknown; token?: string; userAgent?: string },
@@ -143,7 +147,7 @@ export function realBackend(cfg: RealConfig): Backend {
     // The device list shows the browser that signed in, so the person's own browser description is passed on.
     if (init.userAgent) headers["User-Agent"] = init.userAgent.slice(0, 512);
     try {
-      const res = await cfg.fetch(`${cfg.url}/auth/v1${path}`, {
+      const res = await fetchFn(`${cfg.url}/auth/v1${path}`, {
         method: init.method ?? "POST",
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -173,7 +177,7 @@ export function realBackend(cfg: RealConfig): Backend {
     init: { method: string; body?: unknown },
   ): Promise<{ status: number; body: unknown } | { status: 0; body: null; code: string }> {
     try {
-      const res = await cfg.fetch(`${cfg.url}/rest/v1${path}`, {
+      const res = await fetchFn(`${cfg.url}/rest/v1${path}`, {
         method: init.method,
         headers: {
           apikey: cfg.anonKey,

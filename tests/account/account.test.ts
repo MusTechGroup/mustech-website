@@ -327,12 +327,15 @@ interface Seen {
 
 function fakeNet(answer: (url: string, body: any) => Response | Promise<Response>) {
   const seen: Seen[] = [];
-  const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  // Behaves like Cloudflare's fetch: called as a method of another object, it throws "Illegal invocation".
+  // Node's own fetch allows that, which is how the first live run (2026-12-06) found it, not these tests.
+  const f = async function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+    if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
     const url = String(input);
     const body = typeof init?.body === "string" ? init.body : "";
     seen.push({ url, headers: new Headers(init?.headers), body });
     return answer(url, body ? JSON.parse(body) : null);
-  }) as typeof fetch;
+  } as typeof fetch;
   return { f, seen };
 }
 
