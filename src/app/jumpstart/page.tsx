@@ -191,7 +191,7 @@ export default function JumpstartPage() {
                       <ExampleText field="story" />
                     </p>
                     <p className="mt-5 text-sm text-[#efe9d8]/65 leading-relaxed max-w-2xl">
-                      On day one, a guided intake puts every open job, unpaid invoice, quote, and deadline into one ledger. The files stay on your computer, and customer data stays with you.
+                      When you start, a guided intake puts every open job, unpaid invoice, quote, and deadline into one ledger. The files stay on your computer, and customer data stays with you.
                     </p>
                   </div>
                   <div className="lg:col-span-5">

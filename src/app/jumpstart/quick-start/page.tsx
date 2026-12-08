@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { OnePager, Block, Sheet } from "@/components/OnePager";
 
 export const metadata: Metadata = {
-  title: "Jumpstart Quick Start | Get Set Up in Nine Steps",
+  title: "Jumpstart Quick Start | Get Set Up in Seven Steps",
   description:
-    "Nine steps, no Terminal: sign up and answer the questionnaire, install AI Jumpstart and connect the plan you already pay for, then set it up with us at Jumpstart.",
+    "Seven steps, no Terminal: sign up and answer the questionnaire, install AI Jumpstart, and connect the plan you already pay for.",
   alternates: { canonical: "/jumpstart/quick-start" },
   openGraph: {
     type: "website",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     url: "https://www.mustechgroup.com/jumpstart/quick-start",
     siteName: "MusTech Group",
     title: "Jumpstart Quick Start",
-    description: "Nine steps, no Terminal, from sign-up to your first day at Jumpstart.",
+    description: "Seven steps, no Terminal, from sign-up to a working setup.",
     images: [{ url: "/brand/Logo_Large_ClearBg.png", width: 513, height: 386, alt: "MusTech" }],
   },
 };
@@ -94,17 +94,9 @@ const PHASES: Phase[] = [
       { num: 7, act: "Then add your phone: point its camera at the code.", cue: <Btn solid>Add your phone and iPad</Btn> },
     ],
   },
-  {
-    name: "At Jumpstart",
-    time: "Two days, in person",
-    ready: "Your laptop and charger, your price list, unpaid invoices, and the dates you must not miss.",
-    steps: [
-      { num: 8, act: "Day 1: add your brand, what you owe, what is owed to you, and your filing dates." },
-      { num: 9, act: "Day 2: do your first real jobs, such as a quote or a payment chaser, for you to approve." },
-    ],
-  },
 ];
 
+// The course content is still open (founder, 2026-12-08), so the quick start covers setup only.
 const NEEDS = [
   { k: "Before class", v: "About 25 minutes" },
   { k: "Computer", v: "Mac (macOS 13.5 or later) or Windows 11" },
@@ -124,7 +116,7 @@ function Screen() {
       <Block dark className="lg:col-span-12 lg:flex-row lg:items-end lg:justify-between gap-6">
         <div className="lg:shrink-0">
           <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2rem,4vw,3rem)]">
-            Get set up in nine steps.
+            Get set up in seven steps.
           </h1>
           <p className="mt-2 text-base text-[#fdfaf0]/80">No Terminal needed.</p>
         </div>
@@ -139,7 +131,7 @@ function Screen() {
       </Block>
 
       {PHASES.map((p) => (
-        <Block key={p.name} className="lg:col-span-4">
+        <Block key={p.name} className="lg:col-span-6">
           <div className="border-b-2 border-[#077d95] pb-3">
             <h2 className="font-brand font-bold text-2xl leading-tight text-[#14181a]">{p.name}</h2>
             <p className="mt-1 text-sm text-[#077d95] font-semibold">{p.time}</p>
@@ -185,7 +177,7 @@ function Screen() {
 
 function Paper() {
   return (
-    <Sheet title="Get set up in nine steps.">
+    <Sheet title="Get set up in seven steps.">
       <dl className="mt-[6mm] grid grid-cols-4 gap-[4mm] bg-[#fdfaf0] border border-[#14181a]/15 px-[3.5mm] py-[2.5mm]">
         {NEEDS.map((m) => (
           <div key={m.k}>
@@ -195,7 +187,7 @@ function Paper() {
         ))}
       </dl>
 
-      <div className="mt-[9mm] grid grid-cols-3 gap-[6mm]">
+      <div className="mt-[9mm] grid grid-cols-2 gap-[8mm]">
         {PHASES.map((p) => (
           <section key={p.name} className="flex flex-col">
             <div className="border-b-[2pt] border-[#077d95] pb-[1.8mm]">
