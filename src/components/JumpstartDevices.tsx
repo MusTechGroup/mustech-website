@@ -14,14 +14,10 @@ const LAPTOP = { w: 580, h: 380 };
 const PHONE = { w: 214, h: 440 };
 const GAP = 48;
 
-// Colors are the workspace's own: warm ivory ground, white cards, teal for Decide, red for Red.
+// Ink for the morning email, as in the real one.
 const INK = "#1c1917";
 const BODY = "#332f2b";
 const MUTED = "#736b63";
-const FAINT = "#9c9489";
-const LINE = "#e7e2d6";
-const GROUND = "#f7f5ee";
-const TEAL = "#077d95";
 
 interface Ask {
   id: string;
@@ -56,7 +52,7 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
     const el = rootRef.current;
     if (!el) return;
     still.current = reducedMotion();
-    // Deferred, as in JumpstartDemo, so the first paint matches the static HTML before the phone layout is picked.
+    // Deferred, so the first paint matches the static HTML before the phone layout is picked.
     const init = window.setTimeout(() => {
       if (window.innerWidth < 640) setScreen("Email");
       if (still.current) setT(11500);
@@ -230,8 +226,15 @@ const D = {
 const DOCK = ["Today", "Projects", "Money", "Leads", "Tasks", "Decides"];
 
 // Invented figures for the invented businesses, so the right-hand column reads like a working week.
-const PULSE: Record<string, { cover: string; cash: string; projects: { name: string; stages: ("d" | "a" | "w" | "o")[] }[] }> = {
+const PULSE: Record<
+  string,
+  { company: string; focus: string; goal: string; daysLeft: number; cover: string; cash: string; projects: { name: string; stages: ("d" | "a" | "w" | "o")[] }[] }
+> = {
   contractor: {
+    company: "Roslan Renovation",
+    focus: "Finish the Bishan flat",
+    goal: "Three handovers by 31 December",
+    daysLeft: 22,
     cover: "2.6 months",
     cash: "S$18,420 in the bank, from your money log",
     projects: [
@@ -240,6 +243,10 @@ const PULSE: Record<string, { cover: string; cash: string; projects: { name: str
     ],
   },
   agency: {
+    company: "Hakim Studio",
+    focus: "Deliver the bakery launch video",
+    goal: "Two new retainers by 31 January",
+    daysLeft: 53,
     cover: "3.1 months",
     cash: "S$24,960 in the bank, from your money log",
     projects: [
@@ -248,6 +255,10 @@ const PULSE: Record<string, { cover: string; cash: string; projects: { name: str
     ],
   },
   coach: {
+    company: "Daniel Coaching",
+    focus: "Open the January intake",
+    goal: "The intake full by 5 January",
+    daysLeft: 27,
     cover: "4.4 months",
     cash: "S$11,380 in the bank, from your money log",
     projects: [
@@ -289,7 +300,7 @@ function Laptop({
           <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
             <span className="flex items-center gap-1.5 text-[11px] font-bold">
               <span className="h-[18px] w-[18px] rounded-full grid place-items-center text-[7.5px] font-bold text-white" style={{ background: D.inv }}>
-                {initials(example.role.split(",")[0] + " " + example.tab)}
+                {initials(pulse.company)}
               </span>
               Desk
             </span>
@@ -447,103 +458,127 @@ function Laptop({
   );
 }
 
+// The phone follows the real morning email (founder-course os-template/tools/hq.py, render_standup_html, December 2026):
+// a dark header with the company mark and "Daily Executive Briefing.", the focus and goal, a row of counts, then
+// Urgent red alerts, Decisions required, Inputs required, and Autonomous operations. It takes the business's brand.
 function Phone({
   example,
   asks,
   done,
-  open,
   redOpen,
   answeredId,
   scroll,
 }: DeviceProps & { done: StandupItem[] }) {
-  const decides = asks.filter((a) => a.item.kind === "decide").length - (answeredId ? 1 : 0);
-  const inputs = asks.filter((a) => a.item.kind === "input").length;
-  const cell = (n: number | string, label: string, hot = false) => (
-    <div className="flex-1 text-center py-2 border-r last:border-r-0" style={{ borderColor: LINE, background: hot ? "#fee2e2" : "#faf8f2" }}>
-      <div className="text-[16px] font-bold leading-none" style={{ color: hot ? "#991b1b" : INK }}>
+  const pulse = PULSE[example.id] ?? PULSE.contractor;
+  const B = example.brand;
+  const reds = asks.filter((a) => a.item.red && a.id !== answeredId);
+  const decides = asks.filter((a) => !a.item.red && a.item.kind === "decide" && a.id !== answeredId);
+  const inputs = asks.filter((a) => !a.item.red && a.item.kind === "input");
+  const WARM = "#e9e2d3";
+  const cell = (n: number, label: string, hot = false) => (
+    <div className="flex-1 text-center py-1.5 border-r last:border-r-0" style={{ borderColor: WARM, background: hot ? "#fee2e2" : "#faf8f2" }}>
+      <div className="font-brand text-[14px] font-bold leading-none" style={{ color: hot ? "#991b1b" : B.accent }}>
         {n}
       </div>
-      <div className="mt-1 text-[7px] font-bold uppercase tracking-wider" style={{ color: hot ? "#991b1b" : MUTED }}>
+      <div className="mt-0.5 text-[5.5px] font-bold uppercase tracking-[0.08em]" style={{ color: hot ? "#991b1b" : MUTED }}>
         {label}
       </div>
     </div>
   );
-
-  const B = example.brand;
-  const initial = example.person.charAt(0).toUpperCase();
+  const heading = (label: string, n: number, colour: string) => (
+    <p className="pt-1 pb-1 border-b-[1.5px] text-[6.5px] font-bold uppercase tracking-[0.12em]" style={{ borderColor: colour, color: colour }}>
+      {label} <span className="font-normal" style={{ color: MUTED }}>({n})</span>
+    </p>
+  );
+  const card = (a: Ask) => (
+    <div key={a.id} className="border bg-white" style={{ borderColor: WARM }}>
+      <div className="px-2 py-1 flex items-center gap-1.5 border-b" style={{ borderColor: "#f0ebe1", background: "#faf9f6" }}>
+        <span className="font-mono text-[6.5px] font-bold text-white px-1 py-[1px] shrink-0" style={{ background: INK }}>
+          {a.id}
+        </span>
+        <span className="text-[6.5px] font-bold uppercase tracking-[0.08em] truncate" style={{ color: B.accent }}>
+          {a.item.dept}
+        </span>
+      </div>
+      <p className="px-2 py-1.5 text-[8.5px] font-semibold leading-snug" style={{ color: INK }}>
+        {a.item.text}
+      </p>
+      <p className="px-2 py-1 border-t text-[6.5px] leading-snug" style={{ borderColor: "#f0ebe1", color: MUTED }}>
+        Answer on your Desk or in an inbox note: <b className="font-mono" style={{ color: INK }}>{a.id} yes</b>
+      </p>
+    </div>
+  );
 
   return (
     <div className="h-full rounded-[34px] bg-[#16150f] p-[9px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/15">
-      <div className="relative h-full overflow-hidden rounded-[26px] flex flex-col" style={{ background: GROUND, color: INK }}>
-        <div className="mx-auto mt-2 mb-1 h-[14px] w-[64px] rounded-full bg-[#16150f]" />
-        <div className="px-3 py-2 border-b-[2px] flex items-center gap-2" style={{ background: B.dark, color: "#fdfaf0", borderColor: B.accent }}>
-          <span
-            className="h-5 w-5 rounded-[3px] grid place-items-center font-brand text-[9px] font-bold text-white shrink-0"
-            style={{ background: B.accent }}
-          >
-            {initial}
-          </span>
-          <div className="min-w-0">
-            <p className="text-[7px] font-bold uppercase tracking-wider truncate" style={{ color: B.onDark }}>
-              {example.person}&rsquo;s HQ · 8:00
-            </p>
-            <p className="font-brand text-[10.5px] font-bold leading-tight text-[#fdfaf0] truncate">
-              Executive Briefing · {open} {open === 1 ? "needs" : "need"} you
-            </p>
-          </div>
-        </div>
+      <div className="relative h-full overflow-hidden rounded-[26px] flex flex-col" style={{ background: "#fdfaf0", color: INK }}>
+        <div className="absolute left-1/2 -translate-x-1/2 top-1.5 z-10 h-[14px] w-[64px] rounded-full bg-[#16150f]" />
         <div className="flex-1 min-h-0">
           <Scroller scroll={scroll}>
-            <div className="p-3 space-y-2.5 text-[9.5px] leading-snug">
-              <div className="flex rounded-md border overflow-hidden" style={{ borderColor: LINE }}>
-                {cell(redOpen ? 1 : 0, redOpen ? "Red alert" : "All clear", redOpen)}
-                {cell(decides, "Decisions")}
-                {cell(inputs, "Inputs")}
+            <div className="px-3 pt-7 pb-3 border-b-[3px]" style={{ background: "#14181a", borderColor: B.accent }}>
+              <div className="flex items-center gap-1.5">
+                <span className="h-5 w-5 grid place-items-center text-[7px] font-bold text-white shrink-0" style={{ background: B.accent }}>
+                  {initials(pulse.company)}
+                </span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-[6px] font-bold uppercase tracking-[0.14em] truncate" style={{ color: B.onDark }}>
+                    {pulse.company}
+                  </span>
+                  <span className="block text-[6.5px] text-white/70">Wednesday · Asia/Singapore</span>
+                </span>
               </div>
-              {asks.map((a) => {
-                const ok = answeredId === a.id;
-                return (
-                  <div
-                    key={a.id}
-                    className="rounded-md border overflow-hidden transition-colors duration-500"
-                    style={{ borderColor: ok ? "#cde3cd" : LINE, background: ok ? "#f2f8f2" : "#fff" }}
-                  >
-                    <div className="px-2.5 py-1.5 flex items-center gap-1.5 border-b" style={{ borderColor: "#f0ebe1", background: ok ? "#f2f8f2" : "#faf9f6" }}>
-                      <span className="text-[8.5px] font-bold text-white rounded px-1 py-[1px] whitespace-nowrap shrink-0" style={{ background: INK }}>
-                        {a.item.kind === "decide" ? "To decide" : "Your input"}
-                      </span>
-                      <span className="text-[8px] font-semibold uppercase tracking-wide" style={{ color: B.accent }}>
-                        {a.item.dept}
-                      </span>
-                    </div>
-                    <p className="px-2.5 py-2" style={{ color: BODY }}>
-                      {a.item.text}
-                    </p>
-                    <p className="px-2.5 py-1 border-t text-[8px]" style={{ borderColor: "#f0ebe1", color: ok ? "#2f6b2f" : MUTED, background: ok ? "#f2f8f2" : "#fdfcf9" }}>
-                      {ok ? "Answered: yes. Logged." : (
-                        <>
-                          Answer on your Desk
-                        </>
-                      )}
-                    </p>
-                  </div>
-                );
-              })}
-              <p className="pt-1 text-[8px] font-bold uppercase tracking-widest border-b pb-1" style={{ borderColor: INK, color: INK }}>
-                Done for you
+              <p className="mt-2 font-brand text-[15px] font-bold leading-tight text-white">
+                Daily Executive <span style={{ color: B.onDark }}>Briefing.</span>
               </p>
-              {done.map((d) => (
-                <p key={d.text} className="rounded-md border bg-white px-2.5 py-1.5" style={{ borderColor: LINE, color: BODY }}>
-                  {d.text.replace(/ Nothing to do\.$/, "")}
+            </div>
+            <div className="p-2.5 space-y-2">
+              <div className="border-l-[3px] bg-white px-2 py-1.5 text-[7.5px] leading-snug" style={{ borderColor: B.accent }}>
+                <p>
+                  <span className="text-[6px] font-bold uppercase tracking-[0.1em] mr-1.5" style={{ color: B.accent }}>Focus</span>
+                  {pulse.focus}
                 </p>
-              ))}
-              <div className="h-4" />
+                <p className="mt-0.5">
+                  <span className="text-[6px] font-bold uppercase tracking-[0.1em] mr-1.5" style={{ color: MUTED }}>Goal</span>
+                  {pulse.goal}
+                </p>
+              </div>
+              <div className="flex border overflow-hidden" style={{ borderColor: WARM }}>
+                {cell(redOpen ? 1 : 0, redOpen ? "Red alert" : "All clear", redOpen)}
+                {cell(decides.length, "Decisions")}
+                {cell(inputs.length, "Inputs")}
+                {cell(pulse.daysLeft, "Days left")}
+              </div>
+              {reds.length > 0 && (
+                <>
+                  {heading("Urgent red alerts", reds.length, "#991b1b")}
+                  {reds.map(card)}
+                </>
+              )}
+              {decides.length > 0 && (
+                <>
+                  {heading("Decisions required", decides.length, B.accent)}
+                  {decides.map(card)}
+                </>
+              )}
+              {inputs.length > 0 && (
+                <>
+                  {heading("Inputs required", inputs.length, INK)}
+                  {inputs.map(card)}
+                </>
+              )}
+              {heading("Autonomous operations", done.length, INK)}
+              <div className="border bg-white" style={{ borderColor: WARM }}>
+                {done.map((d, i) => (
+                  <p key={d.text} className="px-2 py-1 text-[7.5px] leading-snug" style={{ color: BODY, borderTop: i ? `1px solid ${WARM}` : undefined }}>
+                    {d.text.replace(/ Nothing to do\.$/, "")}
+                  </p>
+                ))}
+              </div>
+              <p className="pt-1 text-[6.5px] leading-snug" style={{ color: MUTED }}>
+                Answer on your Desk or send an inbox note. Replies to this email are not read.
+              </p>
             </div>
           </Scroller>
-        </div>
-        {/* Footer, as in the real standup email (MR-01) */}
-        <div className="px-3 py-2 border-t bg-white text-[8.5px] leading-snug" style={{ borderColor: LINE, color: MUTED }}>
-          Answer on your Desk. Replies to this email are not read.
         </div>
         <div className="mx-auto mb-1.5 mt-1 h-[3px] w-[70px] rounded-full bg-black/30" />
       </div>

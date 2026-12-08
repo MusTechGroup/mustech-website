@@ -135,11 +135,32 @@ export function ExampleText({ field }: { field: "role" | "blurb" | "story" }) {
 /** The sentence under the "what you leave with" heading, written for the selected example. */
 export function ExampleDepartments() {
   const { example } = useExample();
-  const names = example.departments.slice(0, 4).map((d) => d.name.toLowerCase());
+  // Lower-case the first letter only, so "SOP library" keeps its capitals.
+  const names = example.departments.slice(0, 4).map((d) => (/^[A-Z]{2}/.test(d.name) ? d.name : d.name.charAt(0).toLowerCase() + d.name.slice(1)));
   const list = `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
   return (
     <span key={example.id} className="js-swap inline">
       {example.person} gets {example.installed} departments, including {list}.
     </span>
+  );
+}
+
+/** The business's departments with their levels, as a plain list beside the story (replaced the flow diagram, 2026-12-08). */
+export function ExampleDepartmentList() {
+  const { example } = useExample();
+  return (
+    <div key={example.id} className="js-swap border-t border-white/15">
+      <ul aria-label={`Some of ${example.person}’s departments`}>
+        {example.departments.map((d) => (
+          <li key={d.name} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
+            <span className="font-brand font-bold text-lg sm:text-xl text-[#efe9d8]">{d.name}</span>
+            <span className="text-sm text-[#efe9d8]/60 tabular-nums">{d.level}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-[#efe9d8]/60">
+        {example.installed - example.departments.length} more installed, including the three every business gets for the founder&rsquo;s own day.
+      </p>
+    </div>
   );
 }

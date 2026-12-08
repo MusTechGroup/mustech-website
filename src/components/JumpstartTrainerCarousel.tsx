@@ -10,7 +10,13 @@ interface Slide {
   topic: string;
 }
 
+// The AI keynote photo first, the AI panel last (founder, 2026-12-08).
 const slides: Slide[] = [
+  {
+    src: "/jumpstart/lessons/lesson-3-ai-portrait.jpg",
+    alt: "Taufiq Rashid speaking on Career Success Today in the World of AI",
+    topic: "Career Success Today in the World of AI: What does it actually mean?",
+  },
   {
     src: "/jumpstart/lessons/lesson-1-networking.jpg",
     alt: "Taufiq Rashid speaking at ESSEC Business School on Networking and Career Insights",
@@ -20,11 +26,6 @@ const slides: Slide[] = [
     src: "/jumpstart/lessons/lesson-2-career-fair.jpg",
     alt: "Taufiq Rashid on panel at ESSEC Business School on Preparing for Career Fair",
     topic: "Preparing for Career Fair",
-  },
-  {
-    src: "/jumpstart/lessons/lesson-3-ai-portrait.jpg",
-    alt: "Taufiq Rashid speaking on Career Success Today in the World of AI",
-    topic: "Career Success Today in the World of AI: What does it actually mean?",
   },
   {
     src: "/jumpstart/lessons/lesson-4-ai-panel.jpg",

@@ -38,7 +38,7 @@ export default function JumpstartSafety() {
         ))}
       </ol>
       <p className="text-sm text-[#efe9d8]/70 leading-relaxed max-w-2xl">
-        Before anything ships, an independent reviewer is set on it to find a way round. Each gap it finds is closed and tested.
+        An independent reviewer is set on these rules to find a way round them. Each gap it finds is closed and tested.
       </p>
     </div>
   );

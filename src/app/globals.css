@@ -179,12 +179,23 @@ button:focus-visible {
   position: relative;
 }
 
+/* On phones and tablets a jump to a section lands below the fixed header, not under it. */
+@media (max-width: 1023px) {
+  .js-scene {
+    scroll-margin-top: 64px;
+  }
+}
+
 @media (min-width: 1024px) {
+  /* Each scene is one screen. The top padding clears the fixed 80px header, so content is centred in the part
+     you can see and nothing sits under the header (founder, 2026-12-08: "a bit on top or bottom is cut"). */
   .js-scene {
     min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    padding-top: 96px;
+    padding-bottom: 40px;
   }
 }
 
