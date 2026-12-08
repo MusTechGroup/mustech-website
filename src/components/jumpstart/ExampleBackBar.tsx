@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 // returns the visitor to the film they were watching, not to a page they have never seen. Only known values
 // are honoured: an unknown or missing value falls back to the how-it-works page.
 const ORIGINS = {
-  jumpstart: { href: "/jumpstart#see-it-work", label: "Back to AI Jumpstart" },
+  jumpstart: { href: "/jumpstart#see-it-work", label: "Back to Jumpstart" },
   "how-it-works": { href: "/jumpstart/how-it-works", label: "Back to the film" },
 } as const;
 
@@ -44,7 +44,7 @@ export function ExampleEndCard() {
   return (
     <section className="bg-[#050504] px-4 py-14 text-center text-[#efe9d8] sm:px-6">
       <p className="font-brand text-[clamp(1.5rem,4vw,2.25rem)] font-bold leading-tight text-balance">
-        Nadia asked for this in one line. Your AI can build yours.
+        Nadia asked for this in one line. Yours can be built the same way.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
         <Link href="/jumpstart#register" className="rounded-xl bg-[#f5cb1d] px-7 py-3.5 text-[17px] font-bold text-[#14181a] hover:bg-[#ffd93b]">

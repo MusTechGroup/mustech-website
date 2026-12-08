@@ -122,11 +122,11 @@ export function ExampleToggle({ label = "Pick an example business" }: { label?: 
 }
 
 /** Text from the selected example, re-animated when the example changes. */
-export function ExampleText({ field }: { field: "role" | "blurb" }) {
+export function ExampleText({ field }: { field: "role" | "blurb" | "story" }) {
   const { example } = useExample();
   return (
     // The blurb runs into the sentence after it, so it stays inline (fade only) rather than breaking onto its own line.
-    <span key={example.id} className={`js-swap ${field === "blurb" ? "inline" : "inline-block"}`}>
+    <span key={example.id} className={`js-swap ${field === "role" ? "inline-block" : "inline"}`}>
       {example[field]}
     </span>
   );

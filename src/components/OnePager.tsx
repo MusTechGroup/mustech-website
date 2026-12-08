@@ -26,7 +26,7 @@ export function OnePager({
               <img src="/brand/mustech-emblem-trim.png" alt="MusTech" className="h-6 w-auto" />
               <span className="font-brand text-lg font-bold tracking-[-0.02em]">MusTech OS</span>
               <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.14em] text-[#077d95] border-l border-[#14181a]/20 pl-2.5">
-                AI Jumpstart Materials
+                Jumpstart Materials
               </span>
             </Link>
             <nav aria-label="Class materials" className="hidden md:flex items-center border border-[#14181a]/20 bg-white">

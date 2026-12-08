@@ -8,7 +8,7 @@ const NEEDS = [
   { need: "Customers asking the same questions", fix: "Ready answers in your own words, and you approve anything that goes out." },
   { need: "Quotes, listings, and follow-ups that take hours", fix: "Drafted from your own price list and records, every total calculated." },
   { need: "Receipts and books always behind", fix: "Receipts logged as they come, ready for your accountant." },
-  { need: "AI that makes things up", fix: "It asks for a missing fact instead of inventing one, and never touches your money." },
+  { need: "Answers that are made up", fix: "A missing fact is asked for, never invented, and your money is never touched." },
 ];
 
 export default function JumpstartResearch() {
@@ -33,7 +33,7 @@ export default function JumpstartResearch() {
         className="group flex flex-col gap-2 border border-[#f5cb1d]/40 bg-[#f5cb1d]/[0.06] p-5 sm:p-8 transition-colors hover:border-[#f5cb1d] hover:bg-[#f5cb1d]/10"
       >
         <span className="font-brand font-bold text-[clamp(1.5rem,4vw,2.5rem)] leading-tight text-[#efe9d8]">
-          Who does what when your AI builds a website
+          Who does what when you ask for a website
         </span>
         <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-[#f5cb1d]">
           See the breakdown <span className="inline-block transition-transform group-hover:translate-x-1" aria-hidden>→</span>

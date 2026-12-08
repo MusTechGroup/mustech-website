@@ -30,14 +30,14 @@ const STAGE_BOX = "aspect-[480/780] min-[552px]:aspect-[1280/720]";
 
 type Beat = { id: string; ms: number; sprint: number; caption: string };
 const BEATS: Beat[] = [
-  { id: "ask", ms: 5500, sprint: -1, caption: "Nadia makes kebaya and takes every order by chat. She types one line to her AI." },
+  { id: "ask", ms: 5500, sprint: -1, caption: "Nadia makes kebaya and takes every order by chat. She types one line." },
   { id: "brief", ms: 5000, sprint: 0, caption: "It reads her chat orders and reviews, then writes the brief. Nothing moves until she says yes." },
   { id: "shape", ms: 5000, sprint: 1, caption: "The pages, and the path a customer takes from seeing a style to booking a fitting." },
   { id: "look", ms: 6000, sprint: 2, caption: "Three looks in her brand colours. She picks one, and every page follows it." },
   { id: "words", ms: 6500, sprint: 2, caption: "Every word in her voice. What it does not know, it asks. It never makes it up." },
   { id: "check", ms: 5500, sprint: 4, caption: "Built, then checked every time: critique, polish, harden, and adapt." },
   { id: "phone", ms: 5000, sprint: 4, caption: "Most of her customers will open it on a phone. So it is made for one." },
-  { id: "live", ms: 7000, sprint: 5, caption: "Her address, bought in her name. Her click on Publish. Her AI guides each step and checks it worked." },
+  { id: "live", ms: 7000, sprint: 5, caption: "Her address, bought in her name. Her click on Publish. Every step is guided, then checked." },
   { id: "end", ms: 6000, sprint: 5, caption: "You say it. You approve it. It goes live in your name." },
 ];
 const STARTS = BEATS.reduce<number[]>((a, b, i) => (a.push(i ? a[i - 1] + BEATS[i - 1].ms : 0), a), []);
@@ -160,7 +160,7 @@ function Frame({ t, m = false }: { t: number; m?: boolean }) {
       {id === "ask" && (
         <div className={`absolute inset-0 flex flex-col items-center justify-center gap-6 ${m ? "px-5" : "px-40"}`}>
           <Card className={m ? "w-full px-6 py-6" : "w-[760px] px-7 py-6"} style={show(lt, 0)}>
-            <p className={`${m ? "text-[15px]" : "text-[13px]"} text-[#14181a]/55`}>Your AI, at your desk</p>
+            <p className={`${m ? "text-[15px]" : "text-[13px]"} text-[#14181a]/55`}>Your workspace, at your desk</p>
             <p className={`mt-2 font-semibold leading-tight ${m ? "min-h-[4.2rem] text-[28px]" : "min-h-[2.4rem] text-[30px]"}`}>
               {typed(ASK, lt, 500)}
               {lt < 2600 && <span className="ml-1 inline-block h-[1.1em] w-[3px] translate-y-1 animate-pulse bg-[#077d95]" />}
@@ -371,7 +371,7 @@ function Frame({ t, m = false }: { t: number; m?: boolean }) {
             You say it.<br />You approve it.<br />It goes live in your name.
           </p>
           <p className={`text-[19px] leading-snug text-[#efe9d8]/75 ${m ? "mt-5" : "mt-6"}`} style={show(lt, 1400)}>
-            AI Jumpstart sets up your own AI team at your desk. A website is one thing you can ask for.
+            Jumpstart sets up your own organisation at your desk. A website is one thing you can ask for.
           </p>
           <div className={`flex ${m ? "mt-7 flex-col items-stretch gap-4 text-center" : "mt-8 items-center gap-5"}`} style={show(lt, 2100)}>
             <Link
@@ -382,7 +382,7 @@ function Frame({ t, m = false }: { t: number; m?: boolean }) {
               Open Nadia&rsquo;s site →
             </Link>
             <Link href={onJumpstart ? "#overview" : "/jumpstart"} className={`rounded-lg border border-white/30 px-6 font-bold hover:border-white/70 ${m ? "py-4 text-[19px]" : "self-center py-3.5 text-[17px]"}`}>
-              About AI Jumpstart
+              About Jumpstart
             </Link>
           </div>
         </div>
@@ -476,7 +476,7 @@ export default function JumpstartHowItWorksPlayer() {
         ref={box}
         className={`relative w-full overflow-hidden rounded-xl ring-1 ring-white/10 ${STAGE_BOX}`}
         role="img"
-        aria-label="A short film: a founder asks her AI for a website and it goes live on her own address, with her approval at each step."
+        aria-label="A short film: a founder asks for a website and it goes live on her own address, with her approval at each step."
       >
         <div className="absolute left-0 top-0 origin-top-left" style={{ width: sw, height: m ? MH : H, transform: `scale(${scale})` }}>
           <Frame t={t} m={m} />

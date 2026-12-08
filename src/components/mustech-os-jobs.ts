@@ -25,7 +25,7 @@ export const JOBS: Job[] = [
     skill: "answer-kit · missed-call · product-listing",
     title: "Listings, repeat answers, and missed calls, drafted for you to send",
     summary:
-      "Among the jobs owners asked for most: listings with the right search words, answers to repeat questions, and missed calls and messages. Your AI drafts all three from your own records.",
+      "Among the jobs owners asked for most: listings with the right search words, answers to repeat questions, and missed calls and messages. The right department drafts all three from your own records.",
     lines: [
       { k: "Listings", v: "Product descriptions in your words, with the words buyers search for. No claim you did not make." },
       { k: "Repeat answers", v: "A kit of answers to the questions you get every week, ready to paste." },
@@ -66,7 +66,7 @@ export const JOBS: Job[] = [
       { k: "Ground and shape", v: "What your customers already say, the brief, what happens behind an order, and the path to buy or book." },
       { k: "Look and words", v: "Two or three looks in your brand to choose from; every heading in your voice, gaps marked for you." },
       { k: "Check, every time", v: "Critique, polish, harden, and adapt run before anything goes live, found and fixed before you see it." },
-      { k: "Go live", v: "Your AI tells you each step to buy your address and publish; you do the clicking. Nothing goes live on the AI's word.", tone: "ok" },
+      { k: "Go live", v: "You are told each step to buy your address and publish, and you do the clicking. Nothing goes live without your click.", tone: "ok" },
     ],
     footer: "Builders and developers also get the full build kit: prototypes, browser checks, and a release checklist.",
   },
@@ -79,7 +79,7 @@ export const JOBS: Job[] = [
     skill: "daily command",
     title: "One ledger of what you owe and what is owed to you",
     summary:
-      "Say or type a promise, an order, or a worry from your phone or laptop. You get a numbered read-back to confirm, it goes on your ledger with no invented dates, and your morning standup brings only the calls that need you.",
+      "Say or type a promise, an order, or a worry from your phone or laptop. Names and figures are read back to you, it goes on your ledger with no invented dates, and your morning standup brings only the calls that need you.",
     lines: [
       { k: "Capture", v: "From your phone or laptop, in your own words. Dictation counts." },
       { k: "Read-back", v: "What it heard, numbered, for you to confirm or correct in one line." },

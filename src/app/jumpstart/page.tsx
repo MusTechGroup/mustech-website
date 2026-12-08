@@ -11,6 +11,7 @@ import JumpstartFlow from "@/components/JumpstartFlow";
 import JumpstartDevices from "@/components/JumpstartDevices";
 import JumpstartSafety from "@/components/JumpstartSafety";
 import JumpstartResearch from "@/components/JumpstartResearch";
+import JumpstartParts from "@/components/JumpstartParts";
 import JumpstartHowItWorksPlayer from "@/components/JumpstartHowItWorksPlayer";
 import JumpstartTrainerCarousel from "@/components/JumpstartTrainerCarousel";
 import BrandLogo from "@/components/BrandLogo";
@@ -22,7 +23,7 @@ import { ExampleProvider, ExampleToggle, ExampleText, ExampleDepartments, Rebuil
 export const metadata: Metadata = {
   title: "MusTech Jumpstart | Run Your Business with AI, Checked by You",
   description:
-    "A hands-on course for solo founders, taught by Taufiq Rashid. AI departments set up on your own computer, a dashboard and AI co-pilot at your desk, and safety rules the AI cannot get round. Works with Antigravity, Claude Code, and Codex.",
+    "A hands-on course for solo founders, taught by Taufiq Rashid. a whole organisation built around your business on your own computer, a Desk that shows it on one screen, and safety rules that cannot be got round. Works with Antigravity, Codex, and Claude Code.",
   alternates: {
     canonical: "/jumpstart",
   },
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     siteName: "MusTech Group",
     title: "MusTech Jumpstart | Run Your Business with AI, Checked by You",
     description:
-      "A hands-on course for solo founders: AI departments on your own computer, a dashboard and AI co-pilot at your desk, and safety rules the AI cannot get round. Works with Antigravity, Claude Code, and Codex.",
+      "A hands-on course for solo founders: a whole organisation built around your business on your own computer, a Desk that shows it on one screen, and safety rules that cannot be got round. Works with Antigravity, Codex, and Claude Code.",
     images: [
       {
         url: "/jumpstart/logo-trim.png",
@@ -50,7 +51,7 @@ const courseSchema = {
   "@type": "Course",
   name: "MusTech Jumpstart: Run Your Business with AI, Checked by You",
   description:
-    "A hands-on course for solo founders: AI departments on your own computer, a dashboard and AI co-pilot at your desk, and safety rules the AI cannot get round. Works with Antigravity, Claude Code, and Codex.",
+    "A hands-on course for solo founders: a whole organisation built around your business on your own computer, a Desk that shows it on one screen, and safety rules that cannot be got round. Works with Antigravity, Codex, and Claude Code.",
   provider: {
     "@type": "Organization",
     name: "MusTech Group",
@@ -92,14 +93,14 @@ export default function JumpstartPage() {
               </h1>
 
               <p className="mt-5 sm:mt-8 text-base sm:text-lg md:text-xl text-[#efe9d8]/80 font-sans leading-relaxed max-w-2xl">
-                Jumpstart is a hands-on course for solo founders. You leave with AI departments set up on your own computer, made to fit how you work. At your desk, a dashboard shows what needs you and an AI co-pilot does the work. Nothing reaches a customer until you sign it off.
+                Jumpstart is a hands-on course for solo founders. You leave with MusTech OS: a whole organisation built around your business, with departments that know your prices, your customers, and your deadlines. Your Desk shows it all on one screen, and nothing reaches a customer until you sign it off.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[#efe9d8]">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#efe9d8]/60">Works with</span>
                 <BrandLogo name="Antigravity" src="/jumpstart/logos/antigravity.png" className="text-lg" />
-                <BrandLogo name="Claude Code" src="/jumpstart/logos/claude-code.webp" className="text-lg" />
                 <BrandLogo name="Codex" src="/jumpstart/logos/codex.svg" className="text-lg" />
+                <BrandLogo name="Claude Code" src="/jumpstart/logos/claude-code.webp" className="text-lg" />
               </div>
 
               <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
@@ -127,9 +128,24 @@ export default function JumpstartPage() {
               &ldquo;Make me a website.&rdquo; Watch it go live.
             </h2>
             <p className="mt-3 mb-6 sm:mb-10 text-sm sm:text-lg text-[#efe9d8]/75 leading-relaxed max-w-2xl">
-              One line to her AI starts a proper project: a plan, a checkpoint at every stage, and a real site on her own address. She approves each step and presses Publish herself.
+              One line starts a proper project: a plan, a checkpoint at every stage, and a real site on her own address. She approves each step and presses Publish herself.
             </p>
             <JumpstartHowItWorksPlayer />
+          </div>
+        </Scene>
+
+        {/* The three parts of MusTech OS, with the real screens (founder, 2026-12-08) */}
+        <Scene id="parts" deck="Parts" className="text-[#efe9d8] py-10 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-6 sm:mb-10">
+              <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
+                See the business. Plan the work. Write down how it runs.
+              </h2>
+              <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
+                Mention what is happening in a chat, a note from your phone, or an email you forward once you switch that on. The right departments pick it up, check each other&rsquo;s work, and bring it to you before anything goes out.
+              </p>
+            </div>
+            <JumpstartParts />
           </div>
         </Scene>
 
@@ -138,9 +154,6 @@ export default function JumpstartPage() {
           <Scene id="demo" deck="Demo" className="text-[#efe9d8] py-10 sm:py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-3xl mb-4 sm:mb-8">
-                <p className="text-xs font-semibold text-[#f5cb1d] mb-2">
-                  Example: <ExampleText field="role" />
-                </p>
                 <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.25rem)] text-balance">
                   Ask at your desk. It works from your own records.
                 </h2>
@@ -162,10 +175,10 @@ export default function JumpstartPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-3xl mb-4 sm:mb-8">
                 <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
-                  Your business, with independent teams reporting to you.
+                  An organisation built around you, not a template.
                 </h2>
                 <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
-                  Answer a series of questions and Jumpstart builds an organisation just for you. It comes pre-loaded with relevant ways of working, roles and responsibilities, curated skills, and set rules. Steer it as you see fit.
+                  MusTech OS is built to your needs, with departments that each have their own ways of working. Here is how one job moves through them.
                 </p>
               </div>
               <div className="mb-4">
@@ -177,12 +190,12 @@ export default function JumpstartPage() {
                     <p className="text-base sm:text-lg text-[#efe9d8]/85 leading-relaxed">
                       <ExampleDepartments />
                     </p>
-                    <ul className="mt-4 space-y-2 text-sm sm:text-base text-[#efe9d8]/80 leading-relaxed">
-                      <li className="border-l-2 border-[#f5cb1d] pl-4">Each department has its own rules and skills, so the AI knows how you work.</li>
-                      <li className="border-l-2 border-[#f5cb1d] pl-4">On day one, a guided intake puts every open job, unpaid invoice, quote, and deadline into one ledger.</li>
-                      <li className="border-l-2 border-[#f5cb1d] pl-4">Nothing goes out until you have checked it.</li>
-                      <li className="border-l-2 border-[#f5cb1d] pl-4">The files stay on your computer. Costs stay predictable, and customer data stays with you.</li>
-                    </ul>
+                    <p className="mt-4 border-l-2 border-[#f5cb1d] pl-4 text-sm sm:text-base text-[#efe9d8]/85 leading-relaxed">
+                      <ExampleText field="story" />
+                    </p>
+                    <p className="mt-4 text-sm text-[#efe9d8]/70 leading-relaxed">
+                      On day one, a guided intake puts every open job, unpaid invoice, quote, and deadline into one ledger. The files stay on your computer, and customer data stays with you.
+                    </p>
                   </div>
                   <div className="lg:col-span-7 min-w-0">
                     <JumpstartFlow />
@@ -200,7 +213,7 @@ export default function JumpstartPage() {
                   Every morning, the business reports in.
                 </h2>
                 <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/75 leading-relaxed max-w-2xl">
-                  Same business, a day later. Your dashboard opens on what needs you, Red first, and that is where you answer. The same stand-up arrives by email, for when you are away from your desk.
+                  Same business, a day later. Your Desk opens on what needs your yes, Red first, and that is where you answer. The same stand-up arrives by email, for when you are away from your computer.
                 </p>
               </div>
               <div className="mb-4">
@@ -221,7 +234,7 @@ export default function JumpstartPage() {
                 You stay in charge.
               </h2>
               <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
-                The AI does the work. The calls that matter stay yours.
+                Your departments do the work. The calls that matter stay yours.
               </p>
             </div>
             <JumpstartSafety />
@@ -236,7 +249,7 @@ export default function JumpstartPage() {
                 Built on what owners told us they need.
               </h2>
               <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
-                We studied what small business owners want from AI, and what makes them stop trusting it.
+                We studied what small business owners need help with, and what makes them stop trusting the software that offers it.
               </p>
             </div>
             <JumpstartResearch />
@@ -255,7 +268,7 @@ export default function JumpstartPage() {
                   Your instructor: Taufiq Rashid
                 </h2>
                 <p className="mt-4 text-base sm:text-lg text-[#efe9d8]/85 leading-relaxed">
-                  Jumpstart teaches the system Taufiq uses to run MusTech Group. One founder and AI tools run Saalihat, jenazah.sg, and TaraBase. Every workflow in this course comes from that operation: how the agents are organised, how their work is checked, and how decisions still reach the founder.
+                  Jumpstart teaches the system Taufiq uses to run MusTech Group. One founder and his own organisation run Saalihat, jenazah.sg, and TaraBase. Every workflow in this course comes from that operation: how the departments are organised, how their work is checked, and how decisions still reach the founder.
                 </p>
                 <p className="mt-4 text-sm sm:text-base text-[#efe9d8]/80 leading-relaxed">
                   He has taught technical work to people who are not technical:

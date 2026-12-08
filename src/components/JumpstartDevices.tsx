@@ -5,9 +5,9 @@ import { useExample } from "@/components/JumpstartExamples";
 import { STANDUPS, type Example, type StandupItem } from "@/lib/jumpstartExamples";
 import { clamp01, reducedMotion } from "@/lib/motion";
 
-// A scripted mock of the two surfaces a founder uses each morning: the dashboard on a laptop and the email on a phone.
-// The layouts follow the real Jumpstart workspace (the dashboard cards and the morning email), filled with the invented business.
-// One clock drives both devices, so the answer sent from the phone lands on the dashboard too.
+// A scripted mock of the two surfaces a founder uses each morning: the Desk on a laptop and the email on a phone.
+// The layouts follow the real workspace (the Desk and the morning email), filled with the invented business.
+// One clock drives both devices.
 
 const LOOP = 14500;
 const LAPTOP = { w: 580, h: 380 };
@@ -42,7 +42,7 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [t, setT] = useState(0);
   const [avail, setAvail] = useState(0);
-  const [screen, setScreen] = useState<"Dashboard" | "Email">("Dashboard");
+  const [screen, setScreen] = useState<"Desk" | "Email">("Desk");
   const [live, setLive] = useState(false);
   const still = useRef(false);
 
@@ -83,7 +83,7 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
   const fullW = LAPTOP.w + GAP + PHONE.w;
 
   // The script.
-  // MR-01: nothing reads the founder's mailbox, so the answer is given on the dashboard, never by email reply.
+  // MR-01: nothing reads the founder's mailbox, so the answer is given on the Desk, never by email reply.
   const sentAt = 6900;
   const answered = t >= sentAt;
   const note = example.capture;
@@ -101,6 +101,7 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
     <Laptop
       example={example}
       asks={asks}
+      done={done}
       open={open}
       redOpen={redOpen}
       answeredId={answered ? first.id : null}
@@ -137,7 +138,7 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
     <div ref={rootRef}>
       {!both && (
         <div role="group" aria-label="Pick a device" className="mb-4 inline-flex border border-white/25 bg-[#0b0b0a] p-1 gap-1">
-          {(["Dashboard", "Email"] as const).map((s) => (
+          {(["Desk", "Email"] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -147,17 +148,17 @@ function Stage({ example, items }: { example: Example; items: StandupItem[] }) {
                 screen === s ? "bg-[#f5cb1d] text-[#111]" : "text-[#efe9d8] hover:text-[#f5cb1d]"
               }`}
             >
-              {s === "Dashboard" ? "Laptop" : "Phone"}
+              {s === "Desk" ? "Laptop" : "Phone"}
             </button>
           ))}
         </div>
       )}
       <div className="js-swap flex items-end justify-center gap-12" aria-hidden="true">
-        {(both || screen === "Dashboard") && scaled(LAPTOP.w, LAPTOP.h, laptop)}
+        {(both || screen === "Desk") && scaled(LAPTOP.w, LAPTOP.h, laptop)}
         {(both || screen === "Email") && scaled(PHONE.w, PHONE.h, phone)}
       </div>
       <p className="sr-only">
-        A mock of the HQ dashboard on a laptop and the morning stand-up email on a phone. {asks.length} items need the founder. The founder answers on the dashboard, and replies to the email are not read.
+        A mock of the Desk on a laptop and the morning stand-up email on a phone. {asks.length} items need the founder. The founder answers on the Desk, and replies to the email are not read.
       </p>
     </div>
   );
@@ -206,15 +207,69 @@ interface DeviceProps {
   scroll: number;
 }
 
-// The laptop follows the HQ dashboard: a dark charcoal sidebar, a cream page, and one card per Decide or Input with its own answer box.
-const PAPER = "#FDFCF8";
-const CARD = "#F7F6F2";
-const EDGE = "#E4DCCB";
-const DANGER = "#8B3A2F";
+// The laptop follows the Desk as it ships (founder-course os-template/dashboard/DESIGN.md, 8 December 2026): Standard
+// Light, a pearl ground with white sheets, a floating pill dock on top, a dark folder-cap card for cash, and plain names
+// instead of ids. Founder's pick on 2026-12-08: concept A, the Desk as it ships.
+const D = {
+  ground: "#F2F3F5",
+  sheet: "#FFFFFF",
+  well: "#F6F7F9",
+  inv: "#111318",
+  cap: "#161A22",
+  capMute: "#A2AAB8",
+  line: "rgba(15,23,42,0.07)",
+  strong: "rgba(15,23,42,0.16)",
+  t1: "#111318",
+  t2: "#535A68",
+  t3: "#68707F",
+  acc: "#1F4B8F",
+  cool: "#9CB6DD",
+  warm: "#C97D55",
+  red: "#B3261E",
+};
+const DOCK = ["Today", "Projects", "Money", "Leads", "Tasks", "Decides"];
+
+// Invented figures for the invented businesses, so the right-hand column reads like a working week.
+const PULSE: Record<string, { cover: string; cash: string; projects: { name: string; stages: ("d" | "a" | "w" | "o")[] }[] }> = {
+  contractor: {
+    cover: "2.6 months",
+    cash: "S$18,420 in the bank, from your money log",
+    projects: [
+      { name: "Bishan flat", stages: ["d", "d", "w", "o"] },
+      { name: "Mrs Tan", stages: ["d", "d", "d", "a"] },
+    ],
+  },
+  agency: {
+    cover: "3.1 months",
+    cash: "S$24,960 in the bank, from your money log",
+    projects: [
+      { name: "Bakery video", stages: ["d", "a", "o", "o"] },
+      { name: "Clinic retainer", stages: ["d", "d", "d", "a"] },
+    ],
+  },
+  coach: {
+    cover: "4.4 months",
+    cash: "S$11,380 in the bank, from your money log",
+    projects: [
+      { name: "Coaching app", stages: ["d", "d", "w", "o"] },
+      { name: "January intake", stages: ["d", "a", "o", "o"] },
+    ],
+  },
+};
+
+function initials(name: string) {
+  return name
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+}
 
 function Laptop({
   example,
   asks,
+  done,
   open,
   redOpen,
   answeredId,
@@ -223,130 +278,166 @@ function Laptop({
   captured,
   tap,
   tapAnswer,
-}: DeviceProps & { noteText: string; captured: boolean; tap: boolean; tapAnswer: boolean }) {
-  const initial = example.person.charAt(0);
-  const B = example.brand;
-  const label = "text-[8px] font-bold uppercase tracking-widest";
+}: DeviceProps & { done: StandupItem[]; noteText: string; captured: boolean; tap: boolean; tapAnswer: boolean }) {
+  const pulse = PULSE[example.id] ?? PULSE.contractor;
+  const pill = "rounded-full border px-2 py-[3px] text-[8.5px]";
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 min-h-0 rounded-t-[16px] bg-[#16150f] p-[8px] ring-1 ring-white/15">
-        <div className="relative h-full overflow-hidden rounded-[8px] flex" style={{ background: PAPER, color: B.dark }}>
-        {/* Sidebar */}
-        <aside className="w-[112px] shrink-0 p-3 text-[9px] flex flex-col gap-3" style={{ background: B.dark, color: "#e8eadf" }}>
-          <div className="flex items-center gap-2">
-            <span className="h-6 w-6 rounded grid place-items-center text-[11px] font-bold" style={{ background: B.accent }}>
-              {initial}
+        <div className="relative h-full overflow-hidden rounded-[8px] flex flex-col" style={{ background: D.ground, color: D.t1, fontFamily: "var(--font-sans, system-ui), sans-serif" }}>
+          {/* Top bar: the wordmark on the ground, the pill dock, and the theme switch with the Handbook link */}
+          <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
+            <span className="flex items-center gap-1.5 text-[11px] font-bold">
+              <span className="h-[18px] w-[18px] rounded-full grid place-items-center text-[7.5px] font-bold text-white" style={{ background: D.inv }}>
+                {initials(example.role.split(",")[0] + " " + example.tab)}
+              </span>
+              Desk
             </span>
-            <span className="leading-tight">
-              <span className="block font-bold tracking-wide uppercase">{example.person}</span>
-              <span className="block text-[7px] opacity-70">HQ</span>
+            <span className="ml-1.5 flex gap-[3px]">
+              {DOCK.map((d, i) => (
+                <span
+                  key={d}
+                  className={pill}
+                  style={i === 0 ? { background: D.inv, color: "#fff", borderColor: "transparent" } : { background: D.sheet, borderColor: D.line, color: D.t2 }}
+                >
+                  {d}
+                </span>
+              ))}
+            </span>
+            <span className="ml-auto flex gap-[3px]">
+              <span className={pill} style={{ background: D.sheet, borderColor: D.line, color: D.t2 }}>Light | Dark</span>
+              <span className={pill} style={{ background: D.sheet, borderColor: D.line, color: D.t2 }}>Handbook</span>
             </span>
           </div>
-          <ul className="space-y-1.5">
-            {example.pages.map((page, i) => (
-              <li
-                key={page}
-                className={`rounded px-1.5 py-1 ${i === 0 ? "font-semibold" : "opacity-80"}`}
-                style={i === 0 ? { background: "rgba(255,255,255,0.12)" } : undefined}
-              >
-                {page}
-              </li>
-            ))}
-          </ul>
-        </aside>
 
-        {/* Page */}
-        <div className="flex-1 min-w-0">
-          <Scroller scroll={scroll}>
-            <div className="px-4 py-3 space-y-3 text-[10px]">
-              <header className="border-b pb-2.5" style={{ borderColor: EDGE }}>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[7px] font-bold px-1.5 py-0.5 rounded text-white tracking-widest uppercase" style={{ background: B.accent }}>
-                    Dashboard
+          <div className="flex-1 min-h-0">
+            <Scroller scroll={scroll}>
+              <div className="px-3 pb-3 grid grid-cols-[1.5fr_1fr] gap-2 text-[10px]">
+                <div className="col-span-2 flex items-baseline gap-2 pt-0.5">
+                  <span className="text-[17px] font-semibold tracking-[-0.03em]">Today</span>
+                  <span className="text-[9px]" style={{ color: D.t2 }}>
+                    {open} {open === 1 ? "waits" : "wait"} for your yes
                   </span>
-                  <span className="font-mono text-[8px] opacity-60">{example.person.toLowerCase()}-hq · Tue 8:00</span>
                 </div>
-                <p className="mt-1 text-[16px] font-bold tracking-tight">{example.person}&rsquo;s HQ</p>
-                <p className="mt-0.5 opacity-70">
-                  <b>North star:</b> {example.blurb.replace(/\.$/, "")}
-                </p>
-              </header>
 
-              {redOpen && (
-                <div className="rounded-md p-2.5 border-l-4" style={{ background: CARD, borderColor: EDGE, borderLeftColor: DANGER, borderWidth: "0.5px 0.5px 0.5px 4px" }}>
-                  <p className="font-semibold" style={{ color: DANGER }}>
-                    1 Red item needs you first.
-                  </p>
+                {redOpen && (
+                  <div className="col-span-2 flex items-center gap-1.5 rounded-[12px] border px-2.5 py-1.5 text-[9px]" style={{ background: D.sheet, borderColor: D.line }}>
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: D.red }} />
+                    One item is overdue. It is first below.
+                  </div>
+                )}
+
+                {/* Left: what waits for the founder, then a note */}
+                <div className="flex flex-col gap-2 min-w-0">
+                  <div className="rounded-[14px] border px-2.5 py-2" style={{ background: D.sheet, borderColor: D.line }}>
+                    <p className="text-[10px] font-semibold mb-1">Waiting for you</p>
+                    {asks.map((a, n) => {
+                      const ok = answeredId === a.id;
+                      return (
+                        <div key={a.id} className="relative py-1.5" style={n ? { borderTop: `1px solid ${D.line}` } : undefined}>
+                          <p className="text-[8px] mb-0.5" style={{ color: a.item.red && !ok ? D.red : D.t3 }}>
+                            {a.item.red && !ok ? a.item.red : a.item.dept}
+                          </p>
+                          <p className="text-[9.5px] leading-snug">{a.item.text}</p>
+                          {ok ? (
+                            <p className="mt-1 text-[8.5px] font-semibold" style={{ color: D.acc }}>
+                              Answered. Logged in your decisions.
+                            </p>
+                          ) : (
+                            <div className="mt-1 flex gap-1">
+                              {a.item.actions?.map((o, i) => (
+                                <span
+                                  key={o}
+                                  className="rounded-full border px-2 py-[2px] text-[8px]"
+                                  style={i === 0 ? { background: D.inv, color: "#fff", borderColor: "transparent" } : { borderColor: D.strong, color: D.t1 }}
+                                >
+                                  {o}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {a.id === asks[0]?.id && <Tap on={tapAnswer} className="left-1 bottom-0" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative rounded-[14px] border px-2.5 py-2" style={{ background: D.sheet, borderColor: D.line }}>
+                    <p className="text-[10px] font-semibold">Write a note</p>
+                    <div className="mt-1 min-h-[26px] rounded-[10px] border px-2 py-1.5 text-[9px]" style={{ borderColor: D.strong, color: noteText && !captured ? D.t1 : D.t3 }}>
+                      {captured ? "Say it the way you would tell a colleague" : noteText || "Say it the way you would tell a colleague"}
+                      {!captured && noteText && <span className="inline-block w-[1px] h-3 align-middle bg-black animate-pulse" />}
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <span className="rounded-full px-2.5 py-[3px] text-[8.5px] font-semibold text-white" style={{ background: D.inv }}>
+                        Save note
+                      </span>
+                      {captured && (
+                        <span className="text-[8.5px]" style={{ color: D.acc }}>
+                          Saved. Names and figures will be read back to you.
+                        </span>
+                      )}
+                    </div>
+                    <Tap on={tap} className="left-3 bottom-0.5" />
+                  </div>
                 </div>
-              )}
 
-              <p className={`${label} opacity-60`}>Waiting on you · {open}</p>
-              {asks.map((a) => {
-                const ok = answeredId === a.id;
-                return (
-                  <div key={a.id} className="relative rounded-md p-2.5 transition-colors duration-500" style={{ background: ok ? "#eef2e6" : CARD, border: `0.5px solid ${EDGE}` }}>
-                    <div className="flex justify-between font-mono text-[8px] opacity-60">
-                      <span>
-                        {a.id} · {a.item.kind === "decide" ? "Decide" : "Input"} · {a.item.dept.toLowerCase()}
-                      </span>
-                      <span style={a.item.red && !ok ? { color: DANGER, opacity: 1, fontWeight: 700 } : undefined}>
-                        {a.item.red && !ok ? a.item.red : "by Wed 09:00"}
-                      </span>
+                {/* Right: cash, projects, and what was done without the founder */}
+                <div className="flex flex-col gap-2 min-w-0">
+                  <div className="rounded-[16px] px-1 pb-1 pt-1.5" style={{ background: D.cap }}>
+                    <div className="flex justify-between px-1.5 pb-1.5 text-[9px] font-semibold text-[#F5F7FA]">
+                      Cash cover <span className="font-normal" style={{ color: D.capMute }}>This month</span>
                     </div>
-                    <p className="mt-1 text-[10.5px] font-semibold leading-snug">{a.item.text}</p>
-                    {!ok && <p className="mt-0.5 text-[8.5px] opacity-70">If you don&rsquo;t answer: hold and re-raise Wed 09:00</p>}
-                    <div className="mt-1.5 flex gap-1.5">
-                      {a.item.actions?.map((o, n) => (
-                        <span
-                          key={o}
-                          className="rounded border px-1.5 py-0.5 text-[8.5px] font-semibold transition-colors duration-500"
-                          style={ok && n === 0 ? { background: B.accent, color: "#fff", borderColor: B.accent } : { borderColor: B.accent, color: B.accent }}
-                        >
-                          {o}
-                        </span>
-                      ))}
+                    <div className="rounded-[12px] px-2 py-1.5" style={{ background: D.sheet }}>
+                      <p className="text-[18px] font-semibold tracking-[-0.03em] tabular-nums leading-tight">{pulse.cover}</p>
+                      <p className="text-[8px]" style={{ color: D.t2 }}>{pulse.cash}</p>
+                      <div
+                        className="relative mt-1.5 h-[7px] rounded-full overflow-hidden border"
+                        style={{ borderColor: D.strong, background: `repeating-linear-gradient(45deg, ${D.cool} 0 2px, transparent 2px 5px)` }}
+                      >
+                        <span className="absolute inset-y-0 left-0 w-[64%] rounded-full" style={{ background: D.acc }} />
+                      </div>
                     </div>
-                    {ok ? (
-                      <p className="mt-1.5 text-[8.5px] font-semibold" style={{ color: B.accent }}>
-                        Answered: yes. Logged.
-                      </p>
-                    ) : (
-                      <div className="mt-1.5 flex gap-1.5">
-                        <span className="flex-1 rounded border px-1.5 py-1 text-[8.5px] opacity-50 bg-white" style={{ borderColor: EDGE }}>
-                          Or answer in your own words
-                        </span>
-                        <span className="rounded px-2 py-1 text-[8.5px] font-bold text-white" style={{ background: "#9aa68f" }}>
-                          Send
+                  </div>
+
+                  <div className="rounded-[14px] border px-2.5 py-2" style={{ background: D.sheet, borderColor: D.line }}>
+                    <p className="text-[10px] font-semibold mb-1">Projects moving now</p>
+                    {pulse.projects.map((pr) => (
+                      <div key={pr.name} className="mt-1 flex items-center gap-1.5 text-[8.5px]">
+                        <span className="w-[62px] shrink-0 truncate">{pr.name}</span>
+                        <span className="flex-1 flex gap-[2px]">
+                          {pr.stages.map((st, i) => (
+                            <span
+                              key={i}
+                              className="flex-1 h-[6px] rounded-full border"
+                              style={
+                                st === "d"
+                                  ? { background: D.acc, borderColor: "transparent" }
+                                  : st === "a"
+                                    ? { background: D.cool, borderColor: "transparent" }
+                                    : st === "w"
+                                      ? { background: D.warm, borderColor: "transparent" }
+                                      : { background: D.well, borderColor: D.line }
+                              }
+                            />
+                          ))}
                         </span>
                       </div>
-                    )}
-                    {a.id === asks[0]?.id && <Tap on={tapAnswer} className="left-3 bottom-7" />}
+                    ))}
                   </div>
-                );
-              })}
 
-              <div className="relative rounded-md bg-white p-2.5" style={{ border: `0.5px solid ${EDGE}` }}>
-                <p className={`${label} opacity-60`}>Capture</p>
-                <div className="mt-1 min-h-[30px] rounded border px-2 py-1.5" style={{ borderColor: EDGE, opacity: noteText ? 1 : 0.5 }}>
-                  {captured ? "" : noteText || "Type it the way you talk"}
-                  {!captured && noteText && <span className="inline-block w-[1px] h-3 align-middle bg-black animate-pulse" />}
+                  <div className="rounded-[14px] border px-2.5 py-2" style={{ background: D.sheet, borderColor: D.line }}>
+                    <p className="text-[10px] font-semibold mb-0.5">Done without you</p>
+                    {done.slice(0, 3).map((d, i) => (
+                      <p key={d.text} className="py-[3px] text-[8.5px] leading-snug" style={{ color: D.t2, borderTop: i ? `1px solid ${D.line}` : undefined }}>
+                        {d.text.replace(/ Nothing to do\.$/, "")}
+                      </p>
+                    ))}
+                  </div>
                 </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="rounded px-2 py-1 text-[8.5px] font-bold uppercase tracking-wider text-white" style={{ background: B.dark }}>
-                    Capture
-                  </span>
-                  {captured && (
-                    <span className="text-[9px]" style={{ color: B.accent }}>
-                      Captured. A read-back is on its way for you to confirm.
-                    </span>
-                  )}
-                </div>
-                <Tap on={tap} className="left-6 bottom-1" />
               </div>
-              <div className="h-6" />
-            </div>
-          </Scroller>
-        </div>
+            </Scroller>
+          </div>
         </div>
       </div>
       <div className="h-[14px] -mx-3 rounded-b-[14px] bg-gradient-to-b from-[#3d3c34] to-[#1c1b16] shadow-[0_24px_40px_-12px_rgba(0,0,0,0.8)] flex justify-center">
@@ -418,8 +509,8 @@ function Phone({
                     style={{ borderColor: ok ? "#cde3cd" : LINE, background: ok ? "#f2f8f2" : "#fff" }}
                   >
                     <div className="px-2.5 py-1.5 flex items-center gap-1.5 border-b" style={{ borderColor: "#f0ebe1", background: ok ? "#f2f8f2" : "#faf9f6" }}>
-                      <span className="font-mono text-[8.5px] font-bold text-white rounded px-1 py-[1px] whitespace-nowrap shrink-0" style={{ background: INK }}>
-                        {a.id}
+                      <span className="text-[8.5px] font-bold text-white rounded px-1 py-[1px] whitespace-nowrap shrink-0" style={{ background: INK }}>
+                        {a.item.kind === "decide" ? "To decide" : "Your input"}
                       </span>
                       <span className="text-[8px] font-semibold uppercase tracking-wide" style={{ color: B.accent }}>
                         {a.item.dept}
@@ -431,7 +522,7 @@ function Phone({
                     <p className="px-2.5 py-1 border-t text-[8px]" style={{ borderColor: "#f0ebe1", color: ok ? "#2f6b2f" : MUTED, background: ok ? "#f2f8f2" : "#fdfcf9" }}>
                       {ok ? "Answered: yes. Logged." : (
                         <>
-                          Answer <b className="font-mono" style={{ color: INK }}>{a.id}</b> on your dashboard
+                          Answer on your Desk
                         </>
                       )}
                     </p>
@@ -452,7 +543,7 @@ function Phone({
         </div>
         {/* Footer, as in the real standup email (MR-01) */}
         <div className="px-3 py-2 border-t bg-white text-[8.5px] leading-snug" style={{ borderColor: LINE, color: MUTED }}>
-          Answer on your dashboard. Replies to this email are not read.
+          Answer on your Desk. Replies to this email are not read.
         </div>
         <div className="mx-auto mb-1.5 mt-1 h-[3px] w-[70px] rounded-full bg-black/30" />
       </div>

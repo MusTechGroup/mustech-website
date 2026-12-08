@@ -92,7 +92,7 @@ function DeskRun({ example }: { example: Example }) {
 
   return (
     <div ref={rootRef} className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-white/15 border border-white/15 text-sm leading-relaxed text-[#efe9d8]">
-      {/* The founder's AI tool, at the desk */}
+      {/* The founder's own chat, in their workspace */}
       <div className="js-swap lg:col-span-5 bg-[#0b0b0a] flex flex-col">
         <div className="flex items-center gap-2 border-b border-white/10 px-4 sm:px-6 py-2.5" aria-hidden="true">
           <span className="flex gap-1.5">
@@ -100,7 +100,7 @@ function DeskRun({ example }: { example: Example }) {
             <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
           </span>
-          <span className="ml-2 font-mono text-[11px] text-[#efe9d8]/50 truncate">your AI tool · {example.person.toLowerCase()}-hq</span>
+          <span className="ml-2 font-mono text-[11px] text-[#efe9d8]/50 truncate">{example.person}&rsquo;s workspace</span>
         </div>
         <div className="p-4 sm:p-6 flex-1">
           <p className={`${label} mb-2`}>You ask, at your desk</p>

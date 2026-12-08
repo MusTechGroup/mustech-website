@@ -5,24 +5,24 @@ import Cycler from "@/components/Cycler";
 import { JOBS } from "@/components/mustech-os-jobs";
 
 export const metadata: Metadata = {
-  title: "AI Jumpstart | AI Departments That Run Your Business, With You in Charge",
+  title: "MusTech OS | Departments That Run Your Business, With You in Charge",
   description:
-    "AI Jumpstart sets up AI departments on your own computer, calibrated to your business: customer replies, receipts, quotes, chasers, a website, and a daily standup. Nothing leaves without your yes.",
+    "Jumpstart sets up MusTech OS on your own computer: an organisation built around your business, for customer replies, receipts, quotes, chasers, a website, and a daily standup. Nothing leaves without your yes.",
   alternates: { canonical: "/jumpstart/mustech-os" },
   openGraph: {
     type: "website",
     locale: "en_SG",
     url: "https://www.mustechgroup.com/jumpstart/mustech-os",
     siteName: "MusTech Group",
-    title: "AI Jumpstart | AI Departments That Run Your Business, With You in Charge",
+    title: "MusTech OS | Departments That Run Your Business, With You in Charge",
     description:
-      "AI departments on your own computer, calibrated to your business. They draft, chase, and remind; you approve on your dashboard.",
+      "An organisation on your own computer, built around your business. Its departments draft, chase, and remind; you approve on your Desk.",
     images: [{ url: "/brand/Logo_Large_ClearBg.png", width: 513, height: 386, alt: "MusTech" }],
   },
 };
 
 const STANDFIRST =
-  "AI Jumpstart puts AI departments on your own computer, set up with you for your business. They keep your ledger, draft your replies, quotes, and chasers, and bring you a standup every morning. You approve on your dashboard; nothing leaves without you.";
+  "Jumpstart puts MusTech OS on your own computer: departments set up with you, for your business. They keep your ledger, draft your replies, quotes, and chasers, and bring you a standup every morning. Your Desk shows the business on one screen, and nothing leaves without your yes.";
 
 const REPORT = [
   { tag: "Red", c: "bg-[#a8432f]/15 text-[#7a2f20]", t: "Invoice to Kopi Lab is 14 days late. A chaser is drafted: send it?" },
@@ -41,22 +41,22 @@ const ADVANTAGES = [
   {
     num: "02",
     name: "Nothing leaves without you",
-    line: "Every message, payment, and publish waits for you. When your AI needs to go past a limit, it asks; you approve on your dashboard, and the gate closes by itself.",
+    line: "Every message, payment, and publish waits for you. When a department needs to go past a limit, it asks; you approve on your Desk, and the gate closes by itself.",
     badge: "You approve",
   },
   {
     num: "03",
     name: "Your business stays on your computer",
-    line: "Your records never go to MusTech. It runs on the AI plan you already pay for, with a year of updates included.",
+    line: "Your records never go to MusTech. It runs on the subscription you already pay for, with a year of updates included.",
     badge: "Yours to keep",
   },
 ];
 
 const FACTS = [
-  { v: "Research", k: "what owners asked AI for, on forums and in national studies, shaped what it does" },
+  { v: "Research", k: "what owners asked for help with, on forums and in national studies, shaped what it does" },
   { v: "Fitted", k: "departments and skills installed to fit your answers, not a one-size kit" },
   { v: "0", k: "business files sent to MusTech: your records stay on your machine" },
-  { v: "2 days", k: "in person at AI Jumpstart, setting it up with you" },
+  { v: "2 days", k: "in person at Jumpstart, setting it up with you" },
 ];
 
 const flag = (tone?: "flag" | "ok") =>
@@ -69,20 +69,20 @@ function Screen() {
       <Block dark className="lg:col-span-5 justify-between gap-6">
         <div>
           <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2.2rem,4.4vw,3.25rem)]">
-            AI departments for your business, with you in charge.
+            An organisation for your business, with you in charge.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#fdfaf0]/85">{STANDFIRST}</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 text-sm border-t border-[#fdfaf0]/15 pt-4">
           <div>
-            <dt className="text-[#fdfaf0]/65">Powered by your AI</dt>
-            <dd className="mt-1 font-semibold">Claude Code, Codex, or Antigravity</dd>
+            <dt className="text-[#fdfaf0]/65">Runs with</dt>
+            <dd className="mt-1 font-semibold">Antigravity, Codex, or Claude Code</dd>
           </div>
           <div>
             <dt className="text-[#fdfaf0]/65">Calibrated live at</dt>
             <dd className="mt-1 font-semibold">
               <Link href="/jumpstart" className="underline underline-offset-4 decoration-[#f8df98]/60 hover:decoration-[#f8df98]">
-                AI Jumpstart (two days, in person)
+                Jumpstart (two days, in person)
               </Link>
             </dd>
           </div>
@@ -120,7 +120,7 @@ function Screen() {
       {/* 8 am Company-Branded Executive Briefing */}
       <Block label="Your morning standup" className="lg:col-span-4">
         <p className="text-sm text-[#14181a]/80 mb-3">
-          Every morning, by email and on your dashboard, in <strong>your own brand colours</strong>: what is Red, what needs your call, and what is done.
+          Every morning, by email and on your Desk, in <strong>your own brand colours</strong>: what is Red, what needs your call, and what is done.
         </p>
         <ul className="flex flex-col gap-2.5 pb-4">
           {REPORT.map((r) => (
@@ -131,7 +131,7 @@ function Screen() {
           ))}
         </ul>
         <p className="mt-auto pt-3 border-t border-[#14181a]/10 text-xs font-semibold text-[#14181a]/70">
-          Answer on your dashboard, or in one line from your phone.
+          Answer on your Desk.
         </p>
       </Block>
 
@@ -172,7 +172,7 @@ function Screen() {
 
 function Paper() {
   return (
-    <Sheet title="AI departments for your business, with you in charge.">
+    <Sheet title="An organisation for your business, with you in charge.">
       <p className="mt-[4mm] text-[10.5pt] leading-[1.45] max-w-[172mm]">{STANDFIRST}</p>
 
       <div className="mt-[6mm] grid grid-cols-[1.18fr_1fr] gap-[6mm]">
@@ -197,7 +197,7 @@ function Paper() {
         <div className="flex flex-col gap-[5.5mm]">
           <SheetPart label="Your morning standup">
             <p className="text-[8pt] leading-[1.35] mb-[1.5mm] text-[#14181a]/80">
-              By email and on your dashboard, in your own brand colours:
+              By email and on your Desk, in your own brand colours:
             </p>
             <ul className="bg-[#fdfaf0] border border-[#14181a]/15 px-[3mm] py-[2mm] flex flex-col gap-[1.4mm]">
               {REPORT.map((r) => (
@@ -234,7 +234,7 @@ function Paper() {
       </div>
 
       <p className="mt-[3.5mm] text-[9pt]">
-        <b>Works with</b> the AI plan you already use (Claude Code, Codex, or Antigravity). <b>Set up with you</b> at AI Jumpstart, two days in person. See it play out: mustechgroup.com/jumpstart/how-it-works
+        <b>Works with</b> the plan you already use: Antigravity, Codex, or Claude Code. <b>Set up with you</b> at Jumpstart, two days in person. See it play out: mustechgroup.com/jumpstart/how-it-works
       </p>
     </Sheet>
   );

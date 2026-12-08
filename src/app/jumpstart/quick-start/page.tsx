@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import { OnePager, Block, Sheet, SheetPart } from "@/components/OnePager";
 
 export const metadata: Metadata = {
-  title: "AI Jumpstart Quick Start | From Sign-Up to Your First Morning Standup",
+  title: "Jumpstart Quick Start | From Sign-Up to Your First Morning Standup",
   description:
-    "Nine steps, no Terminal: sign up and answer the questions about your business, install the app and connect your AI, then set it up with us at AI Jumpstart and run your business with it.",
+    "Nine steps, no Terminal: sign up and answer the questions about your business, install the app and connect the tool you already use, then set it up with us at Jumpstart and run your business with it.",
   alternates: { canonical: "/jumpstart/quick-start" },
   openGraph: {
     type: "website",
     locale: "en_SG",
     url: "https://www.mustechgroup.com/jumpstart/quick-start",
     siteName: "MusTech Group",
-    title: "AI Jumpstart Quick Start",
+    title: "Jumpstart Quick Start",
     description: "Nine steps, no Terminal, from sign-up to your first morning standup.",
     images: [{ url: "/brand/Logo_Large_ClearBg.png", width: 513, height: 386, alt: "MusTech" }],
   },
@@ -68,7 +68,7 @@ const PHASES: Phase[] = [
         num: 3,
         title: "Get your setup email",
         body: "Your workspace is built from your answers, and the setup link arrives in the email we send to the address you signed up with.",
-        cue: <MiniMail subject="Your AI Jumpstart workspace is ready" cta="Open Setup" />,
+        cue: <MiniMail subject="Your AI Jumpstart workspace is ready" cta="Install AI Jumpstart" />,
       },
     ],
   },
@@ -76,7 +76,7 @@ const PHASES: Phase[] = [
     phase: "2",
     name: "2. Install and connect",
     time: "~15 mins · Your Mac or PC",
-    ready: "Your laptop, its login password, and the AI plan you pay for.",
+    ready: "Your laptop, its login password, and the Antigravity, Codex, or Claude Code plan you pay for.",
     steps: [
       {
         num: 4,
@@ -91,8 +91,8 @@ const PHASES: Phase[] = [
       },
       {
         num: 5,
-        title: "Open your dashboard",
-        body: "Press Set up my workspace on the setup page. Your dashboard opens in your browser; bookmark it. It runs on your own computer.",
+        title: "Open your Desk",
+        body: "Press Set up my workspace on the setup page. It checks the workspace is the one built for you, then opens your Desk in your browser; bookmark it. It runs on your own computer.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
             <Pill solid>Set up my workspace</Pill>
@@ -102,8 +102,8 @@ const PHASES: Phase[] = [
       },
       {
         num: 6,
-        title: "Connect your AI and your phone",
-        body: "On the Get started card, pick the AI tool you already pay for, then scan the code with your phone so you can send notes from anywhere.",
+        title: "Connect your tools and your phone",
+        body: "On your Desk's Get started card, connect the one you already pay for (Antigravity, Codex, or Claude Code), then point your phone's camera at the code so you can send notes from anywhere.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
             <Pill>Claude Code</Pill>
@@ -123,7 +123,7 @@ const PHASES: Phase[] = [
       {
         num: 7,
         title: "Day 1: your brand and your ledger",
-        body: "Your brand colours, what you owe, what is owed to you, and your filing dates, all in one ledger. Nothing is guessed: a missing date is asked for.",
+        body: "Your brand (or one of three starter brands), what you owe, what is owed to you, and your filing dates, all in one ledger. Nothing is guessed: a missing date is asked for.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
             <Pill>Brand</Pill>
@@ -134,7 +134,7 @@ const PHASES: Phase[] = [
       {
         num: 8,
         title: "Day 2: your first real jobs",
-        body: "With your AI: a quote, a payment chaser, your product listings, or your website, from your own records, for you to approve.",
+        body: "With your departments: a quote, a payment chaser, your product listings, or your website, from your own records, for you to approve.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
             <Pill solid>Quote</Pill>
@@ -146,7 +146,7 @@ const PHASES: Phase[] = [
       {
         num: 9,
         title: "Every morning: your standup",
-        body: "By email and on your dashboard, in your brand colours: what is Red, what needs your call, and what is done. Answer in one line.",
+        body: "By email and on your Desk, in your brand colours: what is Red, what needs your call, and what is done. Answer on your Desk.",
         cue: <MiniMail subject="Your standup" cta="2 to decide" accent="#d95d24" />,
       },
     ],
@@ -154,22 +154,22 @@ const PHASES: Phase[] = [
 ];
 
 const DAILY = [
-  { k: "Morning", t: "Read your standup", v: "Red first, then what to decide. Answer on your dashboard or in one line." },
-  { k: "At your desk", t: "Work with your AI", v: "Quotes, replies, listings, receipts, or your website, drafted for you to approve." },
-  { k: "On the move", t: "Send notes from your phone", v: "A promise, an order, or a receipt photo; you get a numbered read-back to confirm." },
+  { k: "Morning", t: "Read your standup", v: "Red first, then what to decide. Answer on your Desk." },
+  { k: "At your desk", t: "Work with your departments", v: "Quotes, replies, listings, receipts, or your website, drafted for you to approve." },
+  { k: "On the move", t: "Send notes from your phone", v: "A promise, an order, or a receipt photo. Names and figures are read back to you before anything depends on them." },
 ];
 
 const HELP = [
   { k: "“Set up” button did nothing", v: "Run the downloaded installer first, then click Set up my workspace again." },
   { k: "Setup link expired", v: "Press Send a new link on the setup page." },
-  { k: "Closed the dashboard tab", v: "Open your bookmark again; your dashboard keeps running in the background." },
+  { k: "Closed the Desk tab", v: "Open your bookmark again; your Desk keeps running in the background." },
   { k: "Uninstalling or moving laptops", v: "Open AI Jumpstart in Applications; your local company folder stays intact." },
 ];
 
 const NEEDS = [
   { k: "Pre-class setup", v: "~25 minutes total" },
   { k: "Computer", v: "Mac (macOS 13+) or Windows 11" },
-  { k: "AI subscription", v: "Claude, ChatGPT, or Google AI" },
+  { k: "Subscription", v: "Claude, ChatGPT, or Google AI" },
   { k: "Mobile companion", v: "iPhone or Android browser" },
 ];
 

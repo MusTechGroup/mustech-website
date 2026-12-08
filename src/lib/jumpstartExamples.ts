@@ -28,6 +28,8 @@ export interface Example {
   person: string;
   role: string;
   blurb: string;
+  /** One job moving through this business's own departments, from Blueprint to the founder's yes (founder, 2026-12-08). */
+  story: string;
   installed: number;
   departments: { name: string; level: string }[];
   /** Dashboard pages this workspace shows, in the dashboard's own order. */
@@ -47,6 +49,8 @@ export const EXAMPLES: Example[] = [
     person: "Roslan",
     role: "Roslan, renovation contractor",
     blurb: "Roslan renovates HDB flats and works with subcontractors.",
+    story:
+      "A homeowner in Bishan asks for a quote to redo the kitchen. Blueprint maps it out: site visit, materials, quote, and deposit. Project management sets the stages. Suppliers looks up the prices his tile and cabinet suppliers last quoted, with their dates and lead times. Finance checks every figure against his own price list. Contracts and legal adds his clause on delays. The quote lands on his Desk, ready for his yes.",
     installed: 12,
     departments: [
       { name: "Project management", level: "Level 2" },
@@ -88,6 +92,8 @@ export const EXAMPLES: Example[] = [
     person: "Hakim",
     role: "Hakim, creative agency",
     blurb: "Hakim runs a small brand and video agency with three freelancers.",
+    story:
+      "A bakery wants a launch video. Blueprint maps it out: brief, script, shoot, edit, and invoice. Project management books two of his freelancers. Contracts and legal writes the scope, so a fourth round of changes is billed. Finance sets the deposit. Data and privacy checks that everyone filmed has agreed. The proposal lands on his Desk, ready for his yes.",
     installed: 15,
     departments: [
       { name: "Finance", level: "Level 2" },
@@ -129,6 +135,8 @@ export const EXAMPLES: Example[] = [
     person: "Daniel",
     role: "Daniel, online fitness coach",
     blurb: "Daniel sells 8-week programmes and monthly coaching, and is building an app.",
+    story:
+      "Daniel wants to open a new 12-week programme. Blueprint maps it out: who it is for, the sign-up page, the launch posts, and payments. Go-to-market sets the opening date. Content and social drafts the posts in his voice. Data and privacy checks what the sign-up form asks for. Finance sets up how payments are logged. The plan lands on his Desk, ready for his yes.",
     installed: 16,
     departments: [
       { name: "Data and privacy", level: "Level 2" },
