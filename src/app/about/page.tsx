@@ -339,23 +339,23 @@ export default function AboutPage() {
               id="credentials"
               className="editorial-panel bg-white border border-black/10 p-5 sm:p-10 lg:p-12 scroll-mt-28"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-                {/* Large Dignified Portrait */}
-                <div className="lg:col-span-5 flex flex-col">
-                  <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-auto lg:h-full min-h-[380px] sm:min-h-[460px] w-full rounded-xl overflow-hidden border border-black/10 bg-[#233219]/10 shadow-sm">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                {/* Portrait */}
+                <div className="lg:col-span-4 flex flex-col">
+                  <div className="relative aspect-[4/5] w-full max-w-[240px] sm:max-w-[280px] lg:max-w-none rounded-xl overflow-hidden border border-black/10 bg-[#233219]/10 shadow-sm">
                     <Image
                       src="/brand/founder.jpg"
                       alt="Taufiq Rashid, Founder of MusTech Group"
                       fill
                       priority
-                      sizes="(max-width: 1024px) 100vw, 460px"
+                      sizes="(max-width: 1024px) 280px, 340px"
                       className="object-cover object-[center_20%]"
                     />
                   </div>
                 </div>
 
                 {/* Editorial Bio & Credentials */}
-                <div className="lg:col-span-7 flex flex-col justify-between">
+                <div className="lg:col-span-8 flex flex-col justify-between">
                   <div>
                     <div className="pb-6 border-b border-black/10 mb-6">
                       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-primary)] mb-2">
