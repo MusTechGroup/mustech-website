@@ -1,5 +1,5 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { OnePager, Block, Sheet, SheetPart } from "@/components/OnePager";
 import Cycler from "@/components/Cycler";
 import { JOBS } from "@/components/mustech-os-jobs";
@@ -7,7 +7,7 @@ import { JOBS } from "@/components/mustech-os-jobs";
 export const metadata: Metadata = {
   title: "MusTech OS | Departments That Run Your Business, With You in Charge",
   description:
-    "Jumpstart sets up MusTech OS on your own computer: an organisation built around your business, for customer replies, receipts, quotes, chasers, a website, and a daily standup. Nothing leaves without your yes.",
+    "Jumpstart sets up MusTech OS on your own computer: departments fitted to your business, for customer replies, receipts, quotes, chasers, a website, and a morning standup. Nothing leaves without your yes.",
   alternates: { canonical: "/jumpstart/mustech-os" },
   openGraph: {
     type: "website",
@@ -16,156 +16,138 @@ export const metadata: Metadata = {
     siteName: "MusTech Group",
     title: "MusTech OS | Departments That Run Your Business, With You in Charge",
     description:
-      "An organisation on your own computer, built around your business. Its departments draft, chase, and remind; you approve on your Desk.",
+      "An organisation on your own computer, built around your business. Its departments draft, chase, and remind; you say yes on your Desk.",
     images: [{ url: "/brand/Logo_Large_ClearBg.png", width: 513, height: 386, alt: "MusTech" }],
   },
 };
 
+// Decluttered on 2026-12-08 ("word vomit"): one standfirst, the three parts as real screens, the jobs, the standup, and
+// three promises. Every line is cut down from copy already checked against the product (JUMPSTART_REVIEW_2026-12-08.md).
 const STANDFIRST =
-  "Jumpstart puts MusTech OS on your own computer: departments set up with you, for your business. They keep your ledger, draft your replies, quotes, and chasers, and bring you a standup every morning. Your Desk shows the business on one screen, and nothing leaves without your yes.";
+  "Departments fitted to your business, set up with you at Jumpstart, and run on your own computer.";
 
+const RUNS_WITH = "Antigravity, Codex, or Claude Code";
+
+// The three parts, with the real screens (sample data). Lines are cut from JumpstartParts.tsx.
+const PARTS = [
+  {
+    name: "Desk",
+    line: "Your business on one screen, with what needs your yes at the top.",
+    src: "/jumpstart/os/desk.gif",
+    w: 560,
+    h: 373,
+    alt: "The Desk with sample data: the Today screen, then Leads.",
+  },
+  {
+    name: "Blueprint",
+    line: "One plain line becomes a plan of work: the steps and what is still missing.",
+    src: "/jumpstart/os/blueprint.gif",
+    w: 560,
+    h: 279,
+    alt: "Blueprint with sample data: a one-line request becomes a work card.",
+  },
+  {
+    name: "Handbook",
+    line: "Everything your organisation knows, from prices to policies, searchable like a website.",
+    src: "/jumpstart/os/handbook.gif",
+    w: 560,
+    h: 299,
+    alt: "The Handbook with sample data: the departments set up for one business.",
+  },
+];
+
+// A sample morning standup. Plain tags in place of the product's own words (Red, Decide).
 const REPORT = [
-  { tag: "Red", c: "bg-[#a8432f]/15 text-[#7a2f20]", t: "Invoice to Kopi Lab is 14 days late. A chaser is drafted: send it?" },
-  { tag: "Decide", c: "bg-[#f8df98] text-[#5c3d00]", t: "Quote for the Tan wedding order is ready. Approve and send?" },
-  { tag: "Input", c: "bg-[#077d95]/12 text-[#065f72]", t: "When is your last order date before the holiday?" },
+  { tag: "Urgent", c: "bg-[#a8432f]/15 text-[#7a2f20]", t: "Invoice to Kopi Lab is 14 days late. A chaser is drafted: send it?" },
+  { tag: "Your yes", c: "bg-[#f8df98] text-[#5c3d00]", t: "Quote for the Tan wedding order is ready. Approve and send?" },
+  { tag: "Question", c: "bg-[#077d95]/12 text-[#065f72]", t: "When is your last order date before the holiday?" },
   { tag: "Done", c: "bg-[#14181a]/8 text-[#14181a]/75", t: "3 receipts logged with GST; 2 missed-call replies drafted." },
 ];
 
-const ADVANTAGES = [
-  {
-    num: "01",
-    name: "Real work from your own records",
-    line: "Not generic tips: quotes from your price list, chasers from your ledger, listings in your words. A missing fact is asked for, never made up.",
-    badge: "No invented facts",
-  },
-  {
-    num: "02",
-    name: "Nothing leaves without you",
-    line: "Every message, payment, and publish waits for you. When a department needs to go past a limit, it asks; you approve on your Desk, and the gate closes by itself.",
-    badge: "You approve",
-  },
-  {
-    num: "03",
-    name: "Your business stays on your computer",
-    line: "Your records never go to MusTech. It runs on the subscription you already pay for, with a year of updates included.",
-    badge: "Yours to keep",
-  },
+const PROMISES = [
+  { b: "Nothing leaves without your yes.", t: "Every message waits for you on your Desk." },
+  { b: "Your records stay on your computer.", t: "They never go to MusTech." },
+  { b: "Nothing is made up.", t: "A missing fact is asked for." },
 ];
-
-const FACTS = [
-  { v: "Research", k: "what owners asked for help with, on forums and in national studies, shaped what it does" },
-  { v: "Fitted", k: "departments and skills installed to fit your answers, not a one-size kit" },
-  { v: "0", k: "business files sent to MusTech: your records stay on your machine" },
-  { v: "2 days", k: "in person at Jumpstart, setting it up with you" },
-];
-
-const flag = (tone?: "flag" | "ok") =>
-  tone === "flag" ? "text-[#a8432f]" : tone === "ok" ? "text-[#077d95]" : "text-[#14181a]/70";
 
 function Screen() {
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:auto-rows-[minmax(0,auto)]">
-      {/* Hero value proposition */}
-      <Block dark className="lg:col-span-5 justify-between gap-6">
-        <div>
-          <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2.2rem,4.4vw,3.25rem)]">
-            An organisation for your business, with you in charge.
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#fdfaf0]/85">{STANDFIRST}</p>
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+      <Block dark className="lg:col-span-12 lg:flex-row lg:items-end lg:justify-between gap-6">
+        <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2.2rem,4.4vw,3.25rem)] max-w-2xl text-balance">
+          An organisation for your business, with you in charge.
+        </h1>
+        <div className="max-w-sm">
+          <p className="text-base leading-relaxed text-[#fdfaf0]/85">{STANDFIRST}</p>
+          <p className="mt-3 text-sm text-[#fdfaf0]/70">
+            Runs with <span className="font-semibold text-[#fdfaf0]">{RUNS_WITH}</span>
+          </p>
         </div>
-        <dl className="grid grid-cols-2 gap-4 text-sm border-t border-[#fdfaf0]/15 pt-4">
-          <div>
-            <dt className="text-[#fdfaf0]/65">Runs with</dt>
-            <dd className="mt-1 font-semibold">Antigravity, Codex, or Claude Code</dd>
-          </div>
-          <div>
-            <dt className="text-[#fdfaf0]/65">Calibrated live at</dt>
-            <dd className="mt-1 font-semibold">
-              <Link href="/jumpstart" className="underline underline-offset-4 decoration-[#f8df98]/60 hover:decoration-[#f8df98]">
-                Jumpstart (two days, in person)
-              </Link>
-            </dd>
-          </div>
-        </dl>
       </Block>
 
-      {/* Four high-leverage co-execution playbooks (click tabs, zero auto-cycling) */}
+      <Block label="What you see" className="lg:col-span-12">
+        <div className="grid gap-6 md:grid-cols-3">
+          {PARTS.map((p) => (
+            <figure key={p.name} className="flex flex-col gap-3">
+              <div className="aspect-[560/373] border border-[#14181a]/12 bg-white overflow-hidden">
+                <img
+                  src={p.src}
+                  width={p.w}
+                  height={p.h}
+                  alt={p.alt}
+                  loading="lazy"
+                  className="w-full h-full object-contain object-top"
+                />
+              </div>
+              <figcaption>
+                <span className="block font-brand font-bold text-xl text-[#14181a]">{p.name}</span>
+                <span className="block mt-1 text-sm leading-relaxed text-[#14181a]/80 text-pretty">{p.line}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Block>
+
       <Block label="What it does for you" className="lg:col-span-7">
         <Cycler
-          label="Department playbooks"
+          label="What it does for you"
           tabs={JOBS.map((j) => j.tab)}
           items={JOBS.map((j) => (
-            <div key={j.id} className="flex flex-col gap-3">
-              <p className="font-brand font-bold text-xl sm:text-2xl leading-snug text-[#14181a]">{j.label}</p>
-              <p className="text-sm leading-relaxed text-[#14181a]/80">{j.summary}</p>
-              <p className="text-xs text-[#14181a]/60">
-                {j.dept} · <span className="font-mono">{j.skill}</span>
-              </p>
-              <div className="border-t border-[#14181a]/12 pt-3">
-                <dl className="flex flex-col gap-2 text-sm">
-                  {j.lines.map((l) => (
-                    <div key={l.k} className="grid grid-cols-[7.5rem_1fr] gap-3 items-baseline">
-                      <dt className={`font-semibold ${flag(l.tone)}`}>{l.k}</dt>
-                      <dd className="text-[#14181a]/85 leading-relaxed">{l.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-3 pt-2 border-t border-[#14181a]/10 text-xs font-semibold text-[#077d95]">{j.footer}</p>
-              </div>
+            <div key={j.id}>
+              <p className="font-brand font-bold text-xl sm:text-2xl leading-snug text-[#14181a] text-balance">{j.label}</p>
+              <dl className="mt-4 flex flex-col gap-2.5 text-sm">
+                {j.lines.map((l) => (
+                  <div key={l.k} className="grid grid-cols-[8.5rem_1fr] gap-3 items-baseline">
+                    <dt className="font-semibold text-[#077d95]">{l.k}</dt>
+                    <dd className="text-[#14181a]/85 leading-relaxed">{l.v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           ))}
         />
       </Block>
 
-      {/* 8 am Company-Branded Executive Briefing */}
-      <Block label="Your morning standup" className="lg:col-span-4">
-        <p className="text-sm text-[#14181a]/80 mb-3">
-          Every morning, by email and on your Desk, in <strong>your own brand colours</strong>: what is Red, what needs your call, and what is done.
-        </p>
-        <ul className="flex flex-col gap-2.5 pb-4">
+      <Block label="Your morning standup" className="lg:col-span-5">
+        <p className="text-sm text-[#14181a]/80 mb-3">By email and on your Desk, in your own brand colours.</p>
+        <ul className="flex flex-col gap-2.5 bg-[#fdfaf0] border border-[#14181a]/12 p-4">
           {REPORT.map((r) => (
-            <li key={r.t} className="grid grid-cols-[4.25rem_1fr] gap-3 items-baseline text-sm">
-              <span className={`justify-self-start px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${r.c}`}>{r.tag}</span>
+            <li key={r.t} className="grid grid-cols-[4.75rem_1fr] gap-3 items-baseline text-sm">
+              <span className={`justify-self-start px-1.5 py-0.5 text-[11px] font-bold ${r.c}`}>{r.tag}</span>
               <span className="leading-snug">{r.t}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-auto pt-3 border-t border-[#14181a]/10 text-xs font-semibold text-[#14181a]/70">
-          Answer on your Desk.
-        </p>
       </Block>
 
-      {/* Sales-focused Executive Control & Leverage section */}
-      <Block label="Why founders trust it" className="lg:col-span-5">
-        <ol className="flex flex-col gap-3.5">
-          {ADVANTAGES.map((a) => (
-            <li key={a.num} className="border-b border-[#14181a]/10 pb-3 last:border-b-0 last:pb-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-brand font-bold text-lg leading-snug text-[#14181a]">
-                  <span className="text-[#077d95] text-xs font-sans font-bold uppercase tracking-wider mr-2">{a.num}</span>
-                  {a.name}
-                </p>
-                <span className="shrink-0 bg-[#077d95]/10 text-[#055e70] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em]">
-                  {a.badge}
-                </span>
-              </div>
-              <p className="mt-1 text-sm leading-relaxed text-[#14181a]/80">{a.line}</p>
-            </li>
-          ))}
-        </ol>
-      </Block>
-
-      {/* Key metrics */}
-      <Block label="In numbers" className="lg:col-span-3">
-        <dl className="flex flex-col gap-3.5 my-auto">
-          {FACTS.map((f) => (
-            <div key={f.k} className="border-b border-[#14181a]/10 pb-2.5 last:border-b-0 last:pb-0">
-              <dt className="font-brand font-bold text-2xl text-[#077d95] leading-none">{f.v}</dt>
-              <dd className="mt-1 text-sm leading-snug text-[#14181a]/85">{f.k}</dd>
-            </div>
-          ))}
-        </dl>
-      </Block>
+      <section className="lg:col-span-12 grid gap-4 sm:grid-cols-3 border-y-2 border-[#077d95] py-5 px-1">
+        {PROMISES.map((p) => (
+          <p key={p.b} className="text-sm leading-relaxed text-[#14181a]/80">
+            <b className="block font-brand text-lg text-[#14181a]">{p.b}</b>
+            {p.t}
+          </p>
+        ))}
+      </section>
     </div>
   );
 }
@@ -173,69 +155,61 @@ function Screen() {
 function Paper() {
   return (
     <Sheet title="An organisation for your business, with you in charge.">
-      <p className="mt-[4mm] text-[10.5pt] leading-[1.45] max-w-[172mm]">{STANDFIRST}</p>
+      <p className="mt-[5mm] text-[12.5pt] leading-[1.4]">
+        {STANDFIRST} Runs with <b>{RUNS_WITH}</b>.
+      </p>
 
-      <div className="mt-[6mm] grid grid-cols-[1.18fr_1fr] gap-[6mm]">
+      <div className="mt-[7mm] grid grid-cols-3 gap-[5mm]">
+        {PARTS.map((p) => (
+          <figure key={p.name}>
+            <div className="aspect-[560/373] overflow-hidden border border-[#14181a]/20 bg-white">
+              <img src={p.src} alt={p.alt} className="w-full h-full object-contain object-top" />
+            </div>
+            <figcaption className="mt-[2mm]">
+              <span className="block font-brand font-bold text-[15pt] text-[#055e70] leading-none">{p.name}</span>
+              <span className="block mt-[1.2mm] text-[10pt] leading-[1.35]">{p.line}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div className="mt-[9mm] grid grid-cols-[1.1fr_1fr] gap-[7mm]">
         <SheetPart label="What it does for you">
           <ol className="border-t border-[#14181a]/20">
             {JOBS.map((j) => (
-              <li key={j.id} className="py-[2.2mm] border-b border-[#14181a]/12">
-                <div className="flex justify-between items-baseline">
-                  <p className="font-bold text-[#077d95]">{j.label}</p>
-                  <span className="text-[7pt] uppercase tracking-wider text-[#14181a]/60">{j.dept}</span>
-                </div>
-                <p className="mt-[0.6mm] text-[8.2pt] leading-[1.35] text-[#14181a]/85">{j.summary}</p>
-                <p className="mt-[0.8mm] text-[8pt] font-semibold text-[#14181a]">
-                  <span className="text-[#077d95]">&rarr; </span>
-                  {j.title}
+              <li key={j.id} className="py-[3mm] border-b border-[#14181a]/12">
+                <p className="text-[11pt] leading-[1.3]">
+                  <b className="text-[#077d95]">{j.tab}.</b> {j.label}
                 </p>
+                <p className="mt-[0.8mm] text-[9pt] text-[#14181a]/70">{j.lines.map((l) => l.k).join(" · ")}</p>
               </li>
             ))}
           </ol>
         </SheetPart>
 
-        <div className="flex flex-col gap-[5.5mm]">
-          <SheetPart label="Your morning standup">
-            <p className="text-[8pt] leading-[1.35] mb-[1.5mm] text-[#14181a]/80">
-              By email and on your Desk, in your own brand colours:
-            </p>
-            <ul className="bg-[#fdfaf0] border border-[#14181a]/15 px-[3mm] py-[2mm] flex flex-col gap-[1.4mm]">
-              {REPORT.map((r) => (
-                <li key={r.t} className="grid grid-cols-[13mm_1fr] gap-[2mm] items-baseline text-[8pt]">
-                  <span className={`justify-self-start px-[1mm] text-[6pt] font-bold uppercase tracking-[0.1em] ${r.c}`}>{r.tag}</span>
-                  <span>{r.t}</span>
-                </li>
-              ))}
-            </ul>
-          </SheetPart>
-
-          <SheetPart label="Why founders trust it">
-            <ol className="flex flex-col gap-[2.2mm]">
-              {ADVANTAGES.map((a) => (
-                <li key={a.num} className="grid grid-cols-[6mm_1fr] gap-[1.5mm] text-[8.2pt] leading-[1.35]">
-                  <span className="font-brand font-bold text-[#077d95]">{a.num}</span>
-                  <span>
-                    <b>{a.name}.</b> {a.line}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </SheetPart>
-        </div>
+        <SheetPart label="Your morning standup">
+          <p className="text-[10pt] mb-[2mm] text-[#14181a]/80">By email and on your Desk, in your own brand colours.</p>
+          <ul className="bg-[#fdfaf0] border border-[#14181a]/15 px-[3mm] py-[3mm] flex flex-col gap-[2.5mm]">
+            {REPORT.map((r) => (
+              <li key={r.t} className="grid grid-cols-[17mm_1fr] gap-[2mm] items-baseline text-[10pt] leading-[1.3]">
+                <span className={`justify-self-start px-[1mm] text-[8pt] font-bold ${r.c}`}>{r.tag}</span>
+                <span>{r.t}</span>
+              </li>
+            ))}
+          </ul>
+        </SheetPart>
       </div>
 
-      <div className="mt-[6mm] grid grid-cols-4 bg-[#fdfaf0] border border-[#14181a]/15">
-        {FACTS.map((f, n) => (
-          <div key={f.k} className={`px-[3mm] py-[2.2mm] ${n ? "border-l border-[#14181a]/15" : ""}`}>
-            <p className="font-brand font-bold text-[18pt] leading-none text-[#077d95]">{f.v}</p>
-            <p className="mt-[1mm] text-[7.5pt] leading-snug">{f.k}</p>
-          </div>
+      <div className="mt-[10mm] grid grid-cols-3 gap-[5mm] border-y-[2pt] border-[#077d95] py-[4mm]">
+        {PROMISES.map((p) => (
+          <p key={p.b} className="text-[10pt] leading-[1.35]">
+            <b className="block font-brand text-[12.5pt]">{p.b}</b>
+            {p.t}
+          </p>
         ))}
       </div>
 
-      <p className="mt-[3.5mm] text-[9pt]">
-        <b>Works with</b> the plan you already use: Antigravity, Codex, or Claude Code. <b>Set up with you</b> at Jumpstart, two days in person. See it play out: mustechgroup.com/jumpstart/how-it-works
-      </p>
+      <p className="mt-[5mm] text-[10pt]">See a request play out: mustechgroup.com/jumpstart/how-it-works</p>
     </Sheet>
   );
 }

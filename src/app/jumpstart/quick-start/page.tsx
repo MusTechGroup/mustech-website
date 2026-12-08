@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { OnePager, Block, Sheet, SheetPart } from "@/components/OnePager";
+import { OnePager, Block, Sheet } from "@/components/OnePager";
 
 export const metadata: Metadata = {
-  title: "Jumpstart Quick Start | From Sign-Up to Your First Morning Standup",
+  title: "Jumpstart Quick Start | Get Set Up in Nine Steps",
   description:
-    "Nine steps, no Terminal: sign up and answer the questions about your business, install the app and connect the tool you already use, then set it up with us at Jumpstart and run your business with it.",
+    "Nine steps, no Terminal: sign up and answer the questionnaire, install AI Jumpstart and connect the plan you already pay for, then set it up with us at Jumpstart.",
   alternates: { canonical: "/jumpstart/quick-start" },
   openGraph: {
     type: "website",
@@ -13,180 +13,122 @@ export const metadata: Metadata = {
     url: "https://www.mustechgroup.com/jumpstart/quick-start",
     siteName: "MusTech Group",
     title: "Jumpstart Quick Start",
-    description: "Nine steps, no Terminal, from sign-up to your first morning standup.",
+    description: "Nine steps, no Terminal, from sign-up to your first day at Jumpstart.",
     images: [{ url: "/brand/Logo_Large_ClearBg.png", width: 513, height: 386, alt: "MusTech" }],
   },
 };
 
-const Pill = ({ children, solid = false }: { children: ReactNode; solid?: boolean }) => (
+// Decluttered on 2026-12-08: the setup steps and nothing else, one action per step, each with a picture of what to press.
+// Button and email names match the product (founder-course hub/service: payments.py, delivery/messages.py,
+// delivery/static/install.html; os-template dashboard GetStartedCard.tsx).
+
+// A drawing of the button to press, in the product's own words.
+const Btn = ({ children, solid = false }: { children: ReactNode; solid?: boolean }) => (
   <span
-    className={`inline-flex items-center min-h-[26px] px-2.5 text-[10px] font-bold uppercase tracking-[0.09em] whitespace-nowrap ${
-      solid ? "bg-[#077d95] text-white" : "border border-[#14181a]/25 bg-[#fdfaf0] text-[#14181a]"
+    className={`inline-flex items-center px-2.5 py-1 text-[12px] print:text-[8.5pt] print:px-[2mm] print:py-[0.8mm] font-semibold whitespace-nowrap ${
+      solid ? "bg-[#077d95] text-white" : "border border-[#14181a]/25 bg-white text-[#14181a]"
     }`}
   >
     {children}
   </span>
 );
 
-const MiniMail = ({ subject, cta, accent = "#077d95" }: { subject: string; cta: string; accent?: string }) => (
-  <span className="inline-flex items-center justify-between gap-2 w-full bg-[#0b0b0a] text-[#fdfaf0] border-l-[3px] px-2.5 py-1.5 text-[11px]" style={{ borderColor: accent }}>
-    <span className="font-brand truncate">{subject}</span>
-    <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 text-white" style={{ backgroundColor: accent }}>
-      {cta}
+// A drawing of the email that arrives, with its button.
+const Mail = ({ subject, cta }: { subject: string; cta: string }) => (
+  <span className="flex flex-col gap-1.5 print:gap-[1mm] bg-white border border-[#14181a]/15 px-2.5 py-2 print:px-[2mm] print:py-[1.5mm]">
+    <span className="text-[12px] print:text-[8.5pt] text-[#14181a]/70">{subject}</span>
+    <span>
+      <Btn solid>{cta}</Btn>
     </span>
   </span>
 );
 
-type Step = { num: number; title: string; body: string; cue: ReactNode };
-type Phase = { phase: string; name: string; time: string; ready: string; steps: Step[] };
+type Step = { num: number; act: string; cue?: ReactNode };
+type Phase = { name: string; time: string; ready: string; steps: Step[] };
 
 const PHASES: Phase[] = [
   {
-    phase: "1",
-    name: "1. Sign up and tell us about your business",
-    time: "~12 mins · Any device",
-    ready: "Your email address, PayNow or card, and a rough picture of what you sell and who buys.",
+    name: "Sign up",
+    time: "About 12 minutes, any device",
+    ready: "Your email address, and PayNow or a card.",
     steps: [
       {
         num: 1,
-        title: "Reserve your Jumpstart seat",
-        body: "Pay by PayNow or card. Your receipt arrives by email at the address you signed up with.",
+        act: "Reserve your seat by PayNow or card.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
-            <Pill solid>PayNow SGQR</Pill>
-            <Pill>Card Checkout</Pill>
+            <Btn>PayNow</Btn>
+            <Btn>Card</Btn>
           </span>
         ),
       },
       {
         num: 2,
-        title: "Answer the questions about your business",
-        body: "About ten minutes of plain questions: what you sell, who buys, what eats your week. Your answers decide which departments you get.",
-        cue: <MiniMail subject="Your AI Jumpstart questionnaire" cta="Start Survey" />,
+        act: "Answer the questions about your business, about ten minutes.",
+        cue: <Mail subject="Your AI Jumpstart questionnaire" cta="Answer the questionnaire" />,
       },
       {
         num: 3,
-        title: "Get your setup email",
-        body: "Your workspace is built from your answers, and the setup link arrives in the email we send to the address you signed up with.",
-        cue: <MiniMail subject="Your AI Jumpstart workspace is ready" cta="Install AI Jumpstart" />,
+        act: "On your computer, open the setup email and press its button.",
+        cue: <Mail subject="Your AI Jumpstart workspace is ready" cta="Install AI Jumpstart" />,
       },
     ],
   },
   {
-    phase: "2",
-    name: "2. Install and connect",
-    time: "~15 mins · Your Mac or PC",
-    ready: "Your laptop, its login password, and the Antigravity, Codex, or Claude Code plan you pay for.",
+    name: "Install",
+    time: "About 15 minutes, your Mac or PC",
+    ready: "Your laptop and its login password.",
     steps: [
-      {
-        num: 4,
-        title: "Run the installer",
-        body: "Download it for Mac or Windows from your setup page, double-click it, and press Install. No Terminal, nothing else to install.",
-        cue: (
-          <span className="flex flex-wrap gap-1.5">
-            <Pill solid>Download for Mac</Pill>
-            <Pill>Windows 11</Pill>
-          </span>
-        ),
-      },
-      {
-        num: 5,
-        title: "Open your Desk",
-        body: "Press Set up my workspace on the setup page. It checks the workspace is the one built for you, then opens your Desk in your browser; bookmark it. It runs on your own computer.",
-        cue: (
-          <span className="flex flex-wrap gap-1.5">
-            <Pill solid>Set up my workspace</Pill>
-            <Pill>localhost:3100</Pill>
-          </span>
-        ),
-      },
+      { num: 4, act: "Download the app, open it, and press Install.", cue: <Btn solid>Download AI Jumpstart</Btn> },
+      { num: 5, act: "Back on the setup page, press the second button. Bookmark the Desk that opens.", cue: <Btn solid>Set up my workspace</Btn> },
       {
         num: 6,
-        title: "Connect your tools and your phone",
-        body: "On your Desk's Get started card, connect the one you already pay for (Antigravity, Codex, or Claude Code), then point your phone's camera at the code so you can send notes from anywhere.",
+        act: "On the Get started card, connect the plan you pay for.",
         cue: (
-          <span className="flex flex-wrap gap-1.5">
-            <Pill>Claude Code</Pill>
-            <Pill>Codex</Pill>
-            <Pill>Antigravity</Pill>
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Btn solid>Connect your AI</Btn>
+            <span className="text-[12px] print:text-[8.5pt] text-[#14181a]/70">Antigravity, Codex, or Claude Code</span>
           </span>
         ),
       },
+      { num: 7, act: "Then add your phone: point its camera at the code.", cue: <Btn solid>Add your phone and iPad</Btn> },
     ],
   },
   {
-    phase: "3",
-    name: "3. Set it up with us, then run it",
-    time: "2 days in person, then daily",
+    name: "At Jumpstart",
+    time: "Two days, in person",
     ready: "Your laptop and charger, your price list, unpaid invoices, and the dates you must not miss.",
     steps: [
-      {
-        num: 7,
-        title: "Day 1: your brand and your ledger",
-        body: "Your brand (or one of three starter brands), what you owe, what is owed to you, and your filing dates, all in one ledger. Nothing is guessed: a missing date is asked for.",
-        cue: (
-          <span className="flex flex-wrap gap-1.5">
-            <Pill>Brand</Pill>
-            <Pill>Ledger</Pill>
-          </span>
-        ),
-      },
-      {
-        num: 8,
-        title: "Day 2: your first real jobs",
-        body: "With your departments: a quote, a payment chaser, your product listings, or your website, from your own records, for you to approve.",
-        cue: (
-          <span className="flex flex-wrap gap-1.5">
-            <Pill solid>Quote</Pill>
-            <Pill>Chaser</Pill>
-            <Pill>Website</Pill>
-          </span>
-        ),
-      },
-      {
-        num: 9,
-        title: "Every morning: your standup",
-        body: "By email and on your Desk, in your brand colours: what is Red, what needs your call, and what is done. Answer on your Desk.",
-        cue: <MiniMail subject="Your standup" cta="2 to decide" accent="#d95d24" />,
-      },
+      { num: 8, act: "Day 1: add your brand, what you owe, what is owed to you, and your filing dates." },
+      { num: 9, act: "Day 2: do your first real jobs, such as a quote or a payment chaser, for you to approve." },
     ],
   },
-];
-
-const DAILY = [
-  { k: "Morning", t: "Read your standup", v: "Red first, then what to decide. Answer on your Desk." },
-  { k: "At your desk", t: "Work with your departments", v: "Quotes, replies, listings, receipts, or your website, drafted for you to approve." },
-  { k: "On the move", t: "Send notes from your phone", v: "A promise, an order, or a receipt photo. Names and figures are read back to you before anything depends on them." },
-];
-
-const HELP = [
-  { k: "“Set up” button did nothing", v: "Run the downloaded installer first, then click Set up my workspace again." },
-  { k: "Setup link expired", v: "Press Send a new link on the setup page." },
-  { k: "Closed the Desk tab", v: "Open your bookmark again; your Desk keeps running in the background." },
-  { k: "Uninstalling or moving laptops", v: "Open AI Jumpstart in Applications; your local company folder stays intact." },
 ];
 
 const NEEDS = [
-  { k: "Pre-class setup", v: "~25 minutes total" },
-  { k: "Computer", v: "Mac (macOS 13+) or Windows 11" },
-  { k: "Subscription", v: "Claude, ChatGPT, or Google AI" },
-  { k: "Mobile companion", v: "iPhone or Android browser" },
+  { k: "Before class", v: "About 25 minutes" },
+  { k: "Computer", v: "Mac (macOS 13.5 or later) or Windows 11" },
+  { k: "Plan", v: "Claude, ChatGPT, or Google AI" },
+  { k: "Phone", v: "iPhone or Android" },
+];
+
+const HELP = [
+  { k: "Set up my workspace did nothing?", v: "Install the downloaded app first, then press it again." },
+  { k: "Setup link expired?", v: "Press Send me a new link on the setup page." },
+  { k: "Closed your Desk?", v: "Open your bookmark. It keeps running." },
 ];
 
 function Screen() {
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
       <Block dark className="lg:col-span-12 lg:flex-row lg:items-end lg:justify-between gap-6">
-        <div>
-          <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2rem,4vw,3rem)] max-w-2xl">
-            From sign-up to your first morning standup, in nine steps.
+        <div className="lg:shrink-0">
+          <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.04] text-[clamp(2rem,4vw,3rem)]">
+            Get set up in nine steps.
           </h1>
-          <p className="mt-3 text-sm text-[#fdfaf0]/80 max-w-xl">
-            No Terminal and nothing technical. See how a request plays out:{" "}
-            <a href="/jumpstart/how-it-works" className="underline underline-offset-4 decoration-[#f8df98]/60">make me a website</a>.
-          </p>
+          <p className="mt-2 text-base text-[#fdfaf0]/80">No Terminal needed.</p>
         </div>
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm lg:max-w-2xl">
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm lg:max-w-3xl">
           {NEEDS.map((m) => (
             <div key={m.k}>
               <dt className="text-[#fdfaf0]/65">{m.k}</dt>
@@ -196,67 +138,43 @@ function Screen() {
         </dl>
       </Block>
 
-      {/* Symmetrical 3-Column × 3-Step grid: every phase has 3 balanced step cards and zero dead space */}
       {PHASES.map((p) => (
-        <Block key={p.phase} className="lg:col-span-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-baseline justify-between gap-2 border-b-2 border-[#077d95] pb-3">
-              <h2 className="font-brand font-bold text-2xl leading-tight text-[#14181a]">{p.name}</h2>
-              <span className="text-xs font-semibold text-[#077d95] bg-[#077d95]/10 px-2.5 py-1 whitespace-nowrap">
-                {p.time}
-              </span>
-            </div>
-
-            <ol className="mt-4 grid grid-cols-1 gap-3">
-              {p.steps.map((st) => (
-                <li
-                  key={st.num}
-                  className="flex flex-col justify-between gap-2.5 bg-[#fdfaf0] border border-[#14181a]/12 p-3.5 min-h-[154px]"
-                >
-                  <div>
-                    <p className="font-semibold text-[#14181a] leading-snug flex items-center gap-2">
-                      <span className="inline-grid place-items-center w-6 h-6 shrink-0 bg-[#077d95] text-white font-brand font-bold text-sm">
-                        {st.num}
-                      </span>
-                      <span>{st.title}</span>
-                    </p>
-                    <p className="mt-1.5 text-sm text-[#14181a]/80 leading-relaxed">{st.body}</p>
-                  </div>
-                  <div aria-hidden="true" className="pt-1">
-                    {st.cue}
-                  </div>
-                </li>
-              ))}
-            </ol>
+        <Block key={p.name} className="lg:col-span-4">
+          <div className="border-b-2 border-[#077d95] pb-3">
+            <h2 className="font-brand font-bold text-2xl leading-tight text-[#14181a]">{p.name}</h2>
+            <p className="mt-1 text-sm text-[#077d95] font-semibold">{p.time}</p>
           </div>
-
-          <p className="mt-4 bg-[#f8df98]/45 border-l-[3px] border-[#077d95] px-3 py-2 text-xs leading-relaxed text-[#14181a]">
-            <b>Have ready: </b>
-            {p.ready}
+          <p className="mt-3 bg-[#f8df98]/45 px-3 py-2 text-sm leading-relaxed text-[#14181a]/85">
+            <b className="text-[#14181a]">Have ready:</b> {p.ready}
           </p>
+
+          <ol className="flex flex-col">
+            {p.steps.map((st) => (
+              <li key={st.num} className="grid grid-cols-[1.75rem_1fr] gap-3 py-4 border-b border-[#14181a]/10 last:border-b-0">
+                <span className="inline-grid place-items-center w-7 h-7 bg-[#077d95] text-white font-brand font-bold text-sm">
+                  {st.num}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#14181a] leading-snug pt-0.5 text-pretty">{st.act}</p>
+                  {st.cue && (
+                    <div aria-hidden="true" className="mt-2.5">
+                      {st.cue}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+
         </Block>
       ))}
 
-      <Block label="A normal day" className="lg:col-span-7">
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {DAILY.map((d) => (
-            <div key={d.k} className="bg-[#fdfaf0] border border-[#14181a]/12 p-3">
-              <dt className="font-brand font-bold text-lg text-[#077d95]">{d.k}</dt>
-              <dd className="mt-1">
-                <span className="block font-semibold text-sm text-[#14181a]">{d.t}</span>
-                <span className="block mt-1 text-xs leading-relaxed text-[#14181a]/75">{d.v}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Block>
-
-      <Block label="If something goes wrong" className="lg:col-span-5">
-        <dl className="grid gap-3 sm:grid-cols-2 text-xs leading-relaxed">
+      <Block label="If something goes wrong" className="lg:col-span-12">
+        <dl className="grid gap-4 sm:grid-cols-3 text-sm leading-relaxed">
           {HELP.map((h) => (
-            <div key={h.k} className="bg-[#fdfaf0] border border-[#14181a]/12 p-2.5">
+            <div key={h.k}>
               <dt className="font-semibold text-[#14181a]">{h.k}</dt>
-              <dd className="mt-0.5 text-[#14181a]/75">{h.v}</dd>
+              <dd className="text-[#14181a]/80">{h.v}</dd>
             </div>
           ))}
         </dl>
@@ -267,71 +185,53 @@ function Screen() {
 
 function Paper() {
   return (
-    <Sheet title="From sign-up to your first morning standup, in nine steps.">
-      <dl className="mt-[4mm] grid grid-cols-4 gap-[4mm] bg-[#fdfaf0] border border-[#14181a]/15 px-[3mm] py-[2mm]">
+    <Sheet title="Get set up in nine steps.">
+      <dl className="mt-[6mm] grid grid-cols-4 gap-[4mm] bg-[#fdfaf0] border border-[#14181a]/15 px-[3.5mm] py-[2.5mm]">
         {NEEDS.map((m) => (
           <div key={m.k}>
-            <dt className="text-[7pt] uppercase tracking-wider text-[#14181a]/65">{m.k}</dt>
-            <dd className="font-bold text-[8.5pt]">{m.v}</dd>
+            <dt className="text-[9pt] text-[#14181a]/65">{m.k}</dt>
+            <dd className="font-bold text-[10.5pt] leading-snug">{m.v}</dd>
           </div>
         ))}
       </dl>
 
-      <SheetPart label="Nine steps, no Terminal" className="mt-[5.5mm]">
-        <ol className="grid grid-cols-3 gap-[4.5mm] border-t-[2pt] border-[#077d95] pt-[3mm]">
-          {PHASES.map((p) => (
-            <li key={p.phase} className="flex flex-col justify-between bg-[#fdfaf0] border border-[#14181a]/15 p-[3mm]">
-              <div>
-                <div className="flex items-baseline justify-between border-b border-[#14181a]/15 pb-[1.5mm]">
-                  <p className="font-brand font-bold text-[11.5pt] leading-tight">{p.name}</p>
-                  <span className="text-[7pt] font-semibold text-[#077d95]">{p.time}</span>
-                </div>
-                <ol className="mt-[2.2mm] flex flex-col gap-[2.2mm]">
-                  {p.steps.map((st) => (
-                    <li key={st.num} className="bg-white border border-[#14181a]/12 p-[2mm]">
-                      <p className="font-bold text-[8.5pt] leading-snug flex items-center gap-[1.5mm]">
-                        <span className="inline-grid place-items-center w-[4.8mm] h-[4.8mm] shrink-0 bg-[#077d95] text-white font-brand font-bold text-[7.5pt]">
-                          {st.num}
-                        </span>
-                        <span>{st.title}</span>
-                      </p>
-                      <p className="mt-[0.8mm] text-[7.6pt] leading-[1.32] text-[#14181a]/85">{st.body}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <p className="mt-[2.2mm] bg-[#f8df98]/45 px-[2mm] py-[1.2mm] text-[7pt] leading-[1.3]">
-                <b>Have ready: </b>
-                {p.ready}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </SheetPart>
+      <div className="mt-[9mm] grid grid-cols-3 gap-[6mm]">
+        {PHASES.map((p) => (
+          <section key={p.name} className="flex flex-col">
+            <div className="border-b-[2pt] border-[#077d95] pb-[1.8mm]">
+              <p className="font-brand font-bold text-[18pt] leading-tight">{p.name}</p>
+              <p className="text-[9.5pt] font-semibold text-[#077d95]">{p.time}</p>
+            </div>
+            <p className="mt-[2mm] bg-[#f8df98]/45 px-[2.5mm] py-[2mm] text-[9.5pt] leading-[1.35]">
+              <b>Have ready:</b> {p.ready}
+            </p>
+            <ol className="flex flex-col">
+              {p.steps.map((st) => (
+                <li key={st.num} className="grid grid-cols-[7mm_1fr] gap-[2.5mm] py-[4mm] border-b border-[#14181a]/12">
+                  <span className="inline-grid place-items-center w-[7mm] h-[7mm] bg-[#077d95] text-white font-brand font-bold text-[9pt]">
+                    {st.num}
+                  </span>
+                  <div>
+                    <p className="font-bold text-[11pt] leading-[1.3]">{st.act}</p>
+                    {st.cue && <div className="mt-[1.8mm]">{st.cue}</div>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
 
-      <div className="mt-[5mm] grid grid-cols-2 gap-[6mm] border-t border-[#14181a]/20 pt-[3.5mm]">
-        <SheetPart label="A normal day">
-          <dl className="flex flex-col gap-[1.4mm] text-[8pt]">
-            {DAILY.map((d) => (
-              <div key={d.k} className="grid grid-cols-[17mm_1fr] gap-[2mm]">
-                <dt className="font-bold text-[#077d95]">{d.k}</dt>
-                <dd>
-                  <b>{d.t}.</b> {d.v}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </SheetPart>
-        <SheetPart label="If something goes wrong">
-          <dl className="flex flex-col gap-[1.4mm] text-[8pt]">
-            {HELP.map((h) => (
-              <div key={h.k}>
-                <dt className="inline font-bold">{h.k}: </dt>
-                <dd className="inline">{h.v}</dd>
-              </div>
-            ))}
-          </dl>
-        </SheetPart>
+      <div className="mt-[10mm] border-t-[2pt] border-[#077d95] pt-[3mm]">
+        <p className="font-brand font-bold text-[14pt] text-[#055e70] mb-[2mm]">If something goes wrong</p>
+        <dl className="grid grid-cols-3 gap-[5mm] text-[10pt] leading-[1.35]">
+          {HELP.map((h) => (
+            <div key={h.k}>
+              <dt className="font-bold">{h.k}</dt>
+              <dd>{h.v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Sheet>
   );

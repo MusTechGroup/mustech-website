@@ -25,9 +25,6 @@ export function OnePager({
             <Link href="/jumpstart" className="flex items-center gap-2.5 text-[#14181a] hover:opacity-85 transition-opacity">
               <img src="/brand/mustech-emblem-trim.png" alt="MusTech" className="h-6 w-auto" />
               <span className="font-brand text-lg font-bold tracking-[-0.02em]">MusTech OS</span>
-              <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.14em] text-[#077d95] border-l border-[#14181a]/20 pl-2.5">
-                Jumpstart Materials
-              </span>
             </Link>
             <nav aria-label="Class materials" className="hidden md:flex items-center border border-[#14181a]/20 bg-white">
               <Link
@@ -36,7 +33,7 @@ export function OnePager({
                   !isQuickStart ? "bg-[#077d95] text-white" : "text-[#14181a] hover:bg-[#077d95]/10"
                 }`}
               >
-                1 · What It Does (One-Pager)
+                What it is
               </Link>
               <Link
                 href="/jumpstart/quick-start"
@@ -44,7 +41,7 @@ export function OnePager({
                   isQuickStart ? "bg-[#077d95] text-white" : "text-[#14181a] hover:bg-[#077d95]/10"
                 }`}
               >
-                2 · Quick Start Guide
+                Quick start
               </Link>
             </nav>
           </div>
@@ -53,7 +50,7 @@ export function OnePager({
               href="/jumpstart"
               className="hidden sm:inline-flex items-center text-xs font-semibold text-[#14181a]/75 hover:text-[#077d95] transition-colors"
             >
-              Jumpstart Overview
+              Jumpstart
             </Link>
             <a
               href={pdf}
