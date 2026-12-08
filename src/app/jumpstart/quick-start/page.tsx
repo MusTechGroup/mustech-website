@@ -54,7 +54,8 @@ const PHASES: Phase[] = [
     steps: [
       {
         num: 1,
-        act: "Reserve your seat by PayNow or card.",
+        // Payment opens only after a cohort is scheduled and the person confirms (founder, 2026-11-10 and 2026-12-08).
+        act: "When we email your cohort date, confirm your seat and pay by PayNow or card.",
         cue: (
           <span className="flex flex-wrap gap-1.5">
             <Btn>PayNow</Btn>
