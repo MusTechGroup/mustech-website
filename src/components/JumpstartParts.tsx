@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 // The three parts of MusTech OS, named on 2026-12-02 (founder-course CHANGELOG 2026.12.04), shown with the real screens
-// from the 8 December tester email (sample data). Words follow that email, reworked on 2026-12-08: "AI" is said once on
+// recorded at 2x from a sample workspace (Rempah Pagi Catering, invented; founder-course synth p1), 8 December 2026.
+// Recording: scratchpad cap/record.mjs and make.sh. The Desk shows the Antigravity label, as for an Antigravity user. Words follow that email, reworked on 2026-12-08: "AI" is said once on
 // the page, in the hero, and nowhere here.
 // Handbook claims: founder-course os-template AGENTS.md ("the docs portal shows the whole workspace as a read-only
 // website, with search, sortable tables and diagrams ... changes still go through the inbox").
@@ -14,33 +14,54 @@ const PARTS = [
     id: "desk",
     name: "Desk",
     line: "Your business on one screen: money in and out, your leads, your projects, and your tasks. Anything that needs your yes sits at the top.",
-    src: "/jumpstart/os/desk.gif",
-    w: 560,
-    h: 373,
-    alt: "The Desk with sample data: the Today screen, then Leads, with the open pipeline and the leads that need attention.",
-    caption: "The Desk, moving from Today to Leads, with sample data.",
+    src: "/jumpstart/os/desk.mp4",
+    poster: "/jumpstart/os/desk.jpg",
+    alt: "The Desk with sample data: Today with the week and what waits for a yes, then Leads, then Money.",
+    caption: "The Desk: Today, Leads, and Money, with sample data.",
   },
   {
     id: "blueprint",
     name: "Blueprint",
     line: "Say what you want in plain words, like the plan you sketch after a meeting with a lead. Blueprint lays out the steps, which department does each one, what gets checked, and what is still missing.",
-    src: "/jumpstart/os/blueprint.gif",
-    w: 560,
-    h: 279,
-    alt: "Blueprint with sample data: a one-line request for a coffee bean quote becomes a work card.",
+    src: "/jumpstart/os/blueprint.mp4",
+    poster: "/jumpstart/os/blueprint.jpg",
+    alt: "Blueprint with sample data: a one-line request for a buffet quote becomes a work card with the department, the steps, the checks, and what is missing.",
     caption: "Blueprint, turning one line into a plan of work.",
   },
   {
     id: "handbook",
     name: "Handbook",
     line: "Everything your organisation knows, in one place: your prices, your suppliers, your sales stages, your policies, and how each department works. Search it like your own company website. Every department works from it, so ask for a change and the work follows.",
-    src: "/jumpstart/os/handbook.gif",
-    w: 560,
-    h: 299,
-    alt: "The Handbook with sample data: the departments down the side and a business's own sales stages in a table.",
-    caption: "The Handbook, showing a business's own sales stages.",
+    src: "/jumpstart/os/handbook.mp4",
+    poster: "/jumpstart/os/handbook.jpg",
+    alt: "The Handbook with sample data: the organisation's departments, then its sales stages, then its supplier list.",
+    caption: "The Handbook: the departments, the sales stages, and the supplier list.",
   },
 ] as const;
+
+// Sharp, short, silent loops. With reduced motion the poster still is shown and nothing plays.
+function PartVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause();
+    else v.play().catch(() => {});
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={alt}
+      className="js-swap block w-full h-auto aspect-[16/10] rounded-[10px] bg-white"
+    />
+  );
+}
 
 export default function JumpstartParts() {
   const [pick, setPick] = useState<(typeof PARTS)[number]["id"]>("desk");
@@ -85,15 +106,7 @@ export default function JumpstartParts() {
       </ol>
 
       <figure id="jumpstart-part-shot" className="lg:col-span-7 m-0 rounded-[18px] bg-[#F2F3F5] p-2 sm:p-2.5" aria-live="polite">
-        <Image
-          key={part.id}
-          src={part.src}
-          width={part.w}
-          height={part.h}
-          alt={part.alt}
-          unoptimized
-          className="js-swap w-full h-auto rounded-[10px]"
-        />
+        <PartVideo key={part.id} src={part.src} poster={part.poster} alt={part.alt} />
         <figcaption className="px-1.5 pt-2.5 pb-0.5 text-[13px] text-[#535A68]">{part.caption}</figcaption>
       </figure>
     </div>

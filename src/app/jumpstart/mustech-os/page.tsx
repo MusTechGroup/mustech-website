@@ -33,26 +33,23 @@ const PARTS = [
   {
     name: "Desk",
     line: "Your business on one screen, with what needs your yes at the top.",
-    src: "/jumpstart/os/desk.gif",
-    w: 560,
-    h: 373,
-    alt: "The Desk with sample data: the Today screen, then Leads.",
+    src: "/jumpstart/os/desk.mp4",
+    poster: "/jumpstart/os/desk.jpg",
+    alt: "The Desk with sample data: Today, then Leads, then Money.",
   },
   {
     name: "Blueprint",
     line: "One plain line becomes a plan of work: the steps and what is still missing.",
-    src: "/jumpstart/os/blueprint.gif",
-    w: 560,
-    h: 279,
+    src: "/jumpstart/os/blueprint.mp4",
+    poster: "/jumpstart/os/blueprint.jpg",
     alt: "Blueprint with sample data: a one-line request becomes a work card.",
   },
   {
     name: "Handbook",
     line: "Everything your organisation knows, from prices to policies, searchable like a website.",
-    src: "/jumpstart/os/handbook.gif",
-    w: 560,
-    h: 299,
-    alt: "The Handbook with sample data: the departments set up for one business.",
+    src: "/jumpstart/os/handbook.mp4",
+    poster: "/jumpstart/os/handbook.jpg",
+    alt: "The Handbook with sample data: the departments, the sales stages, and the supplier list.",
   },
 ];
 
@@ -89,15 +86,19 @@ function Screen() {
         <div className="grid gap-6 md:grid-cols-3">
           {PARTS.map((p) => (
             <figure key={p.name} className="flex flex-col gap-3">
-              <div className="aspect-[560/373] border border-[#14181a]/12 bg-white overflow-hidden">
-                <img
+              <div className="aspect-[16/10] border border-[#14181a]/12 bg-white overflow-hidden">
+                <video
                   src={p.src}
-                  width={p.w}
-                  height={p.h}
-                  alt={p.alt}
-                  loading="lazy"
-                  className="w-full h-full object-contain object-top"
+                  poster={p.poster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={p.alt}
+                  className="w-full h-full object-cover object-top motion-reduce:hidden"
                 />
+                <img src={p.poster} alt={p.alt} className="hidden motion-reduce:block w-full h-full object-cover object-top" />
               </div>
               <figcaption>
                 <span className="block font-brand font-bold text-xl text-[#14181a]">{p.name}</span>
@@ -162,8 +163,8 @@ function Paper() {
       <div className="mt-[7mm] grid grid-cols-3 gap-[5mm]">
         {PARTS.map((p) => (
           <figure key={p.name}>
-            <div className="aspect-[560/373] overflow-hidden border border-[#14181a]/20 bg-white">
-              <img src={p.src} alt={p.alt} className="w-full h-full object-contain object-top" />
+            <div className="aspect-[16/10] overflow-hidden border border-[#14181a]/20 bg-white">
+              <img src={p.poster} alt={p.alt} className="w-full h-full object-cover object-top" />
             </div>
             <figcaption className="mt-[2mm]">
               <span className="block font-brand font-bold text-[15pt] text-[#055e70] leading-none">{p.name}</span>
