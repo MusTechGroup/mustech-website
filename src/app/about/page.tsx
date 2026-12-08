@@ -341,21 +341,21 @@ export default function AboutPage() {
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {/* Portrait */}
-                <div className="lg:col-span-4 flex flex-col">
-                  <div className="relative aspect-[4/5] w-full max-w-[240px] sm:max-w-[280px] lg:max-w-none rounded-xl overflow-hidden border border-black/10 bg-[#233219]/10 shadow-sm">
+                <div className="lg:col-span-3 flex flex-col">
+                  <div className="relative aspect-[2/3] w-full max-w-[150px] sm:max-w-[170px] lg:max-w-[190px] rounded-xl overflow-hidden border border-black/10 bg-[#233219]/10 shadow-sm">
                     <Image
                       src="/brand/founder.jpg"
                       alt="Taufiq Rashid, Founder of MusTech Group"
                       fill
                       priority
-                      sizes="(max-width: 1024px) 280px, 340px"
-                      className="object-cover object-[center_20%]"
+                      sizes="190px"
+                      className="object-cover object-center"
                     />
                   </div>
                 </div>
 
                 {/* Editorial Bio & Credentials */}
-                <div className="lg:col-span-8 flex flex-col justify-between">
+                <div className="lg:col-span-9 flex flex-col justify-between">
                   <div>
                     <div className="pb-6 border-b border-black/10 mb-6">
                       <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-primary)] mb-2">
