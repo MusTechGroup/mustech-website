@@ -39,7 +39,7 @@ export default function DeckRail() {
 
   return (
     <>
-      <nav aria-label="Page sections" className="hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-4 mix-blend-difference text-white">
+      <nav aria-label="Page sections" className="hidden min-[1440px]:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-4 mix-blend-difference text-white">
         {decks.map((d, i) => (
           <a key={d.id} href={`#${d.id}`} className="group flex items-center justify-end gap-3 text-[10px] uppercase tracking-[0.25em]">
             <span className={`transition-all duration-300 ${active === i ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2 group-hover:opacity-70 group-hover:translate-x-0"}`}>

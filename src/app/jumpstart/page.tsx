@@ -72,34 +72,34 @@ export default function JumpstartPage() {
 
       <main id="main-content" className="relative z-10 flex-grow">
         {/* Hero */}
-        <Scene deck="Start" className="relative pt-24 sm:pt-36 pb-10 sm:pb-24 text-[#efe9d8]">
+        <Scene deck="Start" className="relative pt-24 sm:pt-36 pb-10 sm:pb-24 text-[#efe9d8] short:min-h-svh short:flex short:flex-col short:justify-center">
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-center text-center">
 
               {/* The logo has a black box, so a hairline light edge keeps it readable on the dark page. */}
-              <div className="w-[min(66vw,30rem,62vh)] mb-8 sm:mb-12 [filter:drop-shadow(0_0_1.5px_rgba(239,233,216,0.75))]">
+              <div className="w-[min(66vw,30rem,62vh)] short:w-[min(30rem,34svh)] mb-8 sm:mb-12 short:mb-5 [filter:drop-shadow(0_0_1.5px_rgba(239,233,216,0.75))]">
                 <AnimatedJumpstartLogo priority />
               </div>
 
-              <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.02] text-[#efe9d8] text-[clamp(2.25rem,6.5vw,5.5rem)] max-w-5xl text-balance">
+              <h1 className="font-brand font-bold tracking-[-0.03em] leading-[1.02] text-[#efe9d8] text-[clamp(2.25rem,min(6.5vw,10svh),5.5rem)] max-w-5xl text-balance">
                 AI does the work.{" "}
                 <span className="bg-[#f5cb1d] px-[0.14em] text-[#111] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
                   You make the calls.
                 </span>
               </h1>
 
-              <p className="mt-5 sm:mt-8 text-base sm:text-lg md:text-xl text-[#efe9d8]/80 font-sans leading-relaxed max-w-2xl">
+              <p className="mt-5 sm:mt-8 short:mt-5 text-base sm:text-lg md:text-xl short:text-lg text-[#efe9d8]/80 font-sans leading-relaxed max-w-2xl short:max-w-3xl">
                 Jumpstart is a hands-on course for solo founders. You leave with MusTech OS: a whole organisation built around your business, with departments that know your prices, your customers, and your deadlines. Your Desk shows it all on one screen, and nothing reaches a customer until you sign it off.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[#efe9d8]">
+              <div className="mt-8 short:mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[#efe9d8]">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#efe9d8]/60">Works with</span>
                 <BrandLogo name="Antigravity" src="/jumpstart/logos/antigravity.png" className="text-lg" />
                 <BrandLogo name="Codex" src="/jumpstart/logos/codex.svg" className="text-lg" />
                 <BrandLogo name="Claude Code" src="/jumpstart/logos/claude-code.webp" className="text-lg" />
               </div>
 
-              <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+              <div className="mt-8 sm:mt-10 short:mt-6 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
                 <a
                   href="#register"
                   className="w-full sm:w-auto px-8 py-4 min-h-[48px] flex items-center justify-center bg-[#f5cb1d] text-[#111] hover:bg-[#ffd93b] text-xs font-bold uppercase tracking-wider transition-colors"
@@ -119,30 +119,35 @@ export default function JumpstartPage() {
 
         {/* The film: one request, start to finish (founder, 2026-11-10: a better opener than the desk demo) */}
         <Scene id="see-it-work" deck="The film" className="text-[#efe9d8] py-10 sm:py-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.02] text-[clamp(2rem,6vw,4.5rem)] text-balance max-w-4xl">
-              &ldquo;Make me a website.&rdquo; Watch it go live.
-            </h2>
-            <p className="mt-3 mb-6 sm:mb-10 text-sm sm:text-lg text-[#efe9d8]/75 leading-relaxed max-w-2xl">
-              One line starts a proper project: a plan, a checkpoint at every stage, and a real site on her own address. She approves each step and presses Publish herself.
-            </p>
-            <div className="lg:max-w-[calc((100svh-590px)*16/9)]">
+          {/* Below about 940px tall a film under the words would be too small, so the words sit beside it and the film and its controls fit on one screen. */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 film-side:grid film-side:grid-cols-12 film-side:gap-x-10 film-side:items-center">
+            <div className="film-side:col-span-5 film-side:col-start-1 film-side:row-start-1 film-side:self-end">
+              <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.02] text-[clamp(2rem,min(6vw,8.5svh),4.5rem)] film-side:text-[clamp(2rem,6.5svh,3.25rem)] text-balance max-w-4xl">
+                &ldquo;Make me a website.&rdquo; Watch it go live.
+              </h2>
+              <p className="mt-3 mb-6 sm:mb-10 film-side:mb-0 text-sm sm:text-lg film-side:text-base text-[#efe9d8]/75 leading-relaxed max-w-2xl">
+                One line starts a proper project: a plan, a checkpoint at every stage, and a real site on her own address. She approves each step and presses Publish herself.
+              </p>
+            </div>
+            <div className="lg:max-w-[max(30rem,calc((100svh-590px)*16/9))] film-side:max-w-none film-side:col-span-7 film-side:col-start-6 film-side:row-span-2 film-side:row-start-1">
               <JumpstartHowItWorksPlayer />
             </div>
-            <Link href="/jumpstart/how-it-works" className="mt-5 inline-block py-2 text-sm sm:text-base font-semibold underline hover:text-[#f5cb1d]">
-              See who does what, step by step
-            </Link>
+            <div className="film-side:col-span-5 film-side:col-start-1 film-side:row-start-2 film-side:self-start">
+              <Link href="/jumpstart/how-it-works" className="mt-5 inline-block py-2 text-sm sm:text-base font-semibold underline hover:text-[#f5cb1d]">
+                See who does what, step by step
+              </Link>
+            </div>
           </div>
         </Scene>
 
         {/* The three parts of MusTech OS, with the real screens (founder, 2026-12-08) */}
         <Scene id="parts" deck="What you get" className="text-[#efe9d8] py-10 sm:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mb-6 sm:mb-10">
-              <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
+            <div className="max-w-3xl mb-6 sm:mb-10 short:max-w-none short:mb-6 short:grid short:grid-cols-12 short:gap-x-10 short:items-end">
+              <h2 className="short:col-span-7 font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,min(5vw,7svh),3.5rem)] text-balance">
                 See the business. Plan the work. Write down how it runs.
               </h2>
-              <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
+              <p className="mt-3 short:mt-0 short:col-span-5 text-sm sm:text-lg short:text-base text-[#efe9d8]/80 leading-relaxed max-w-2xl">
                 Mention what is happening in a chat, a note from your phone, or an email you forward. The right departments pick it up, check each other&rsquo;s work, and bring it to you before anything goes out.
               </p>
             </div>
@@ -155,11 +160,11 @@ export default function JumpstartPage() {
         <ExampleProvider>
           <Scene id="standup" deck="A day" className="text-[#efe9d8] py-10 sm:py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-3xl mb-4 sm:mb-8">
-                <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
+              <div className="max-w-3xl mb-4 sm:mb-8 short:max-w-none short:mb-4 short:grid short:grid-cols-12 short:gap-x-10 short:items-end">
+                <h2 className="short:col-span-7 font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,min(5vw,7svh),3.5rem)] text-balance">
                   Every morning, the business reports in.
                 </h2>
-                <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/75 leading-relaxed max-w-2xl">
+                <p className="mt-3 short:mt-0 short:col-span-5 text-sm sm:text-lg short:text-base text-[#efe9d8]/75 leading-relaxed max-w-2xl">
                   Your Desk opens on what needs your yes, Red first, and that is where you answer. The same stand-up arrives by email, for when you are away from your computer. Pick a business to see its day.
                 </p>
               </div>
@@ -181,7 +186,7 @@ export default function JumpstartPage() {
               <Rebuild>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
                   <div className="lg:col-span-7">
-                    <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
+                    <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,min(5vw,7svh),3.5rem)] text-balance">
                       An organisation built around you, not a template.
                     </h2>
                     <p className="mt-3 text-sm sm:text-base text-[#efe9d8]/75 leading-relaxed max-w-2xl">
@@ -207,7 +212,7 @@ export default function JumpstartPage() {
         <Scene id="safety" deck="Safety" className="text-[#efe9d8] py-10 sm:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-4 sm:mb-8">
-              <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.5rem)] text-balance">
+              <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,min(5vw,7svh),3.5rem)] text-balance">
                 You stay in charge.
               </h2>
               <p className="mt-3 text-sm sm:text-lg text-[#efe9d8]/80 leading-relaxed max-w-2xl">
@@ -229,7 +234,7 @@ export default function JumpstartPage() {
                 <JumpstartTrainerCarousel />
               </div>
               <div className="lg:col-span-8 max-w-2xl">
-                <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,5vw,3.25rem)] text-balance">
+                <h2 className="font-brand font-bold tracking-[-0.02em] leading-[1.05] text-[clamp(1.75rem,min(5vw,7svh),3.25rem)] text-balance">
                   Your instructor: Taufiq Rashid
                 </h2>
                 <p className="mt-4 text-base sm:text-lg text-[#efe9d8]/85 leading-relaxed">
@@ -255,7 +260,7 @@ export default function JumpstartPage() {
         <Scene id="register" deck="Register" className="py-10 sm:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-10">
-              <h2 className="font-brand font-bold tracking-[-0.02em] text-[#efe9d8] text-[clamp(2rem,5vw,3.5rem)] leading-[1.05]">
+              <h2 className="font-brand font-bold tracking-[-0.02em] text-[#efe9d8] text-[clamp(2rem,min(5vw,7svh),3.5rem)] leading-[1.05]">
                 Register your interest
               </h2>
             </div>

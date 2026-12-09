@@ -24,3 +24,6 @@ All pages except `/jumpstart` (which uses `JumpstartNav` with `mix-blend-differe
 - **Primary Action**: `Explore Saalihat` (`/portfolio#saalihat`) rendered as a machined-key button with a 2px Teal bottom lip (`#077d95` on light, Custard tint on dark) that depresses on press.
 - **Mobile**: Rounded tray trigger (`44x44px` minimum) opening a matching Constellation-pipped drawer with active-slot framing and Escape-to-close.
 - **Behaviour**: Transparent over the hero, docks the MusTech emblem on scroll, and adapts smoothly when scrolling over dark moss sections (`#saalihat`, `#philosophy`).
+
+## Short Screens
+Laptops with display scaling (Windows at 125% or 150%) give about 1280 to 1536 wide but only 600 to 760 tall. Jumpstart uses two Tailwind variants from `globals.css` for these: `short` (at least 1024 wide, under 800 tall) stops forcing one screen per scene, sizes headings by height as well as width, and sets section headings beside their intro; `film-side` (under 940 tall) puts the film beside its words so the film and its controls fit on one screen. Check any Jumpstart change at 1280x630 as well as on a tall screen.

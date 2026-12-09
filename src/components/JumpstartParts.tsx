@@ -83,7 +83,7 @@ export default function JumpstartParts() {
                 className="group w-full text-left py-4 sm:py-5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5cb1d]"
               >
                 <span
-                  className={`flex items-center gap-4 font-brand font-bold text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] tracking-[-0.03em] transition-colors duration-200 ${
+                  className={`flex items-center gap-4 font-brand font-bold text-[clamp(2.25rem,min(5vw,7.5svh),3.75rem)] leading-[1.02] tracking-[-0.03em] transition-colors duration-200 ${
                     on ? "text-[#efe9d8]" : "text-[#efe9d8]/35 group-hover:text-[#efe9d8]/70"
                   }`}
                 >
@@ -105,7 +105,7 @@ export default function JumpstartParts() {
         })}
       </ol>
 
-      <figure id="jumpstart-part-shot" className="lg:col-span-7 m-0 rounded-[18px] bg-[#F2F3F5] p-2 sm:p-2.5" aria-live="polite">
+      <figure id="jumpstart-part-shot" className="lg:col-span-7 short:w-full short:max-w-[calc((100svh-260px)*1.6)] short:justify-self-end m-0 rounded-[18px] bg-[#F2F3F5] p-2 sm:p-2.5" aria-live="polite">
         <PartVideo key={part.id} src={part.src} poster={part.poster} alt={part.alt} />
         <figcaption className="px-1.5 pt-2.5 pb-0.5 text-[13px] text-[#535A68]">{part.caption}</figcaption>
       </figure>
