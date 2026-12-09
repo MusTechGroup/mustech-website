@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 // recorded at 2x from a sample workspace (Rempah Pagi Catering, invented; founder-course synth p1), 8 December 2026.
 // Recording: scratchpad cap/record.mjs and make.sh. The Desk shows the Antigravity label, as for an Antigravity user. Words follow that email, reworked on 2026-12-08: "AI" is said once on
 // the page, in the hero, and nowhere here.
+// Handbook re-recorded 9 December 2026 with the upgraded Handbook (founder-course b7e7ffd: quick search, find in the page,
+// pins and recent, dark mode), same sample workspace.
 // Handbook claims: founder-course os-template AGENTS.md ("the docs portal shows the whole workspace as a read-only
 // website, with search, sortable tables and diagrams ... changes still go through the inbox").
 
@@ -34,8 +36,8 @@ const PARTS = [
     line: "Everything your organisation knows, in one place: your prices, your suppliers, your sales stages, your policies, and how each department works. Search it like your own company website. Every department works from it, so ask for a change and the work follows.",
     src: "/jumpstart/os/handbook.mp4",
     poster: "/jumpstart/os/handbook.jpg",
-    alt: "The Handbook with sample data: the organisation's departments, then its sales stages, then its supplier list.",
-    caption: "The Handbook: the departments, the sales stages, and the supplier list.",
+    alt: "The Handbook with sample data: the organisation's departments, then a quick search for a word across every document, then that word found in the sales stages, then the sales pipeline in dark mode.",
+    caption: "The Handbook: quick search, find in the page, and dark mode, with sample data.",
   },
 ] as const;
 

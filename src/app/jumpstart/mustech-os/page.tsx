@@ -49,7 +49,7 @@ const PARTS = [
     line: "Everything your organisation knows, from prices to policies, searchable like a website.",
     src: "/jumpstart/os/handbook.mp4",
     poster: "/jumpstart/os/handbook.jpg",
-    alt: "The Handbook with sample data: the departments, the sales stages, and the supplier list.",
+    alt: "The Handbook with sample data: the departments, a quick search for a word across every document, that word found in the sales stages, and the sales pipeline in dark mode.",
   },
 ];
 
