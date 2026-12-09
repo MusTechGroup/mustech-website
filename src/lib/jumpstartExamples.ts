@@ -93,7 +93,7 @@ export const EXAMPLES: Example[] = [
     role: "Hakim, creative agency",
     blurb: "Hakim runs a small brand and video agency with three freelancers.",
     story:
-      "A bakery wants a launch video. Blueprint maps it out: brief, script, shoot, edit, and invoice. Projects plans the shoot around his freelancers\u2019 dates. Contracts and legal flags that his terms bill a fourth round of changes. Finance drafts the deposit invoice. Data and privacy lists whose agreement the filming needs. The proposal lands on his Desk, ready for his yes.",
+      "A fitness studio wants a launch video. Blueprint maps it out: brief, script, shoot, edit, and invoice. Projects plans the shoot around his freelancers\u2019 dates. Contracts and legal flags that his terms bill a fourth round of changes. Finance drafts the deposit invoice. Data and privacy lists whose agreement the filming needs. The proposal lands on his Desk, ready for his yes.",
     installed: 15,
     departments: [
       { name: "Finance", level: "Level 2" },
@@ -105,9 +105,9 @@ export const EXAMPLES: Example[] = [
     ],
     pages: ["Today", "Ledger", "Organisation", "Activity", "Pipeline", "Projects", "Guide"],
     desk: {
-      ask: "The bakery wants the raw footage from the shoot. Does our contract cover it?",
+      ask: "The fitness studio wants the raw footage from the shoot. Does our contract cover it?",
       skill: "read-contract",
-      reads: ["Bakery agreement (the PDF you added)", "Project scope", "Commitments ledger"],
+      reads: ["Fitness studio agreement (the PDF you added)", "Project scope", "Commitments ledger"],
       findings: [
         { label: "Clause 3, Deliverables", quote: "one 60-second brand film and three 15-second cutdowns", note: "raw footage is not listed" },
         { label: "Clause 7, Ownership", quote: "final deliverables belong to the Client on full payment", note: "silent on unused footage" },
@@ -126,7 +126,7 @@ export const EXAMPLES: Example[] = [
         hold: "Logged. Nothing drafted. The question stays flagged.",
       },
     },
-    capture: "Bakery video: editor says friday, not thursday",
+    capture: "Studio launch video: editor says friday, not thursday",
   },
   {
     id: "coach",
@@ -232,7 +232,7 @@ export const STANDUPS: Record<ExampleId, StandupItem[]> = {
     {
       kind: "decide",
       dept: "Contracts and legal",
-      text: "Yesterday’s reply to the bakery about the raw footage is ready, with clauses 3 and 7 quoted. Send it?",
+      text: "Yesterday’s reply to the fitness studio about the raw footage is ready, with clauses 3 and 7 quoted. Send it?",
       actions: ["I will send it", "Hold"],
       logged: "Logged. The draft waits for you to send it.",
     },
@@ -250,7 +250,7 @@ export const STANDUPS: Record<ExampleId, StandupItem[]> = {
       actions: ["List them", "Not today"],
       logged: "Noted. Access stays as it is.",
     },
-    { kind: "notify", dept: "Projects", text: "Bakery delivery moved to Friday. Schedule updated." },
+    { kind: "notify", dept: "Projects", text: "Studio video delivery moved to Friday. Schedule updated." },
     { kind: "notify", dept: "Infrastructure and security", text: "Last night’s client file backup finished." },
     { kind: "notify", dept: "Finance", text: "Two retainer invoices went out on schedule." },
   ],

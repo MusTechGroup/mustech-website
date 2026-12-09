@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 // The three parts of MusTech OS, named on 2026-12-02 (founder-course CHANGELOG 2026.12.04), shown with the real screens
-// recorded at 2x from a sample workspace (Rempah Pagi Catering, invented; founder-course synth p1), 8 December 2026.
+// recorded at 2x from the Jumpstart demo (Lantern Lane Studio, an invented design studio; founder-course synth p2),
+// 9 December 2026. Never a food business on Jumpstart (founder, 9 December 2026: food is TaraBase's).
 // Recording: scratchpad cap/record.mjs and make.sh. The Desk shows the Antigravity label, as for an Antigravity user. Words follow that email, reworked on 2026-12-08: "AI" is said once on
 // the page, in the hero, and nowhere here.
 // Handbook re-recorded 9 December 2026 with the upgraded Handbook (founder-course b7e7ffd: quick search, find in the page,
-// pins and recent, dark mode), same sample workspace.
+// pins and recent, dark mode).
 // Handbook claims: founder-course os-template AGENTS.md ("the docs portal shows the whole workspace as a read-only
 // website, with search, sortable tables and diagrams ... changes still go through the inbox").
 
@@ -27,7 +28,7 @@ const PARTS = [
     line: "Say what you want in plain words, like the plan you sketch after a meeting with a lead. Blueprint lays out the steps, which department does each one, what gets checked, and what is still missing.",
     src: "/jumpstart/os/blueprint.mp4",
     poster: "/jumpstart/os/blueprint.jpg",
-    alt: "Blueprint with sample data: a one-line request for a buffet quote becomes a work card with the department, the steps, the checks, and what is missing.",
+    alt: "Blueprint with sample data: a one-line request for a website proposal becomes a work card with the department, the steps, the checks, and what is missing.",
     caption: "Blueprint, turning one line into a plan of work.",
   },
   {

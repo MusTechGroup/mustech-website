@@ -1,3 +1,7 @@
 # Cloudflare Pages 301 Redirects
 /home/privacy-policy /privacy-policy 301
 /home / 301
+
+# Jumpstart demo Handbook: its document and search pages are one page that reads the address (static files only).
+/jumpstart/demo/handbook/view/* /jumpstart/demo/handbook/ 200
+/jumpstart/demo/handbook/search /jumpstart/demo/handbook/ 200

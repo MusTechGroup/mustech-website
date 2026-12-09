@@ -45,3 +45,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# The Jumpstart demo is built output (founder-course/jumpstart/demo/README.md): copied in before each release, not tracked.
+/public/jumpstart/demo/

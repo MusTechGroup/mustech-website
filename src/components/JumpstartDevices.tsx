@@ -244,13 +244,13 @@ const PULSE: Record<
   },
   agency: {
     company: "Hakim Studio",
-    focus: "Deliver the bakery launch video",
+    focus: "Deliver the fitness studio launch video",
     goal: "Two new retainers by 31 January",
     daysLeft: 53,
     cover: "3.1 months",
     cash: "S$24,960 in the bank, from your money log",
     projects: [
-      { name: "Bakery video", stages: ["d", "a", "o", "o"] },
+      { name: "Studio launch video", stages: ["d", "a", "o", "o"] },
       { name: "Clinic retainer", stages: ["d", "d", "d", "a"] },
     ],
   },

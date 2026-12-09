@@ -4,3 +4,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# The Jumpstart demo is shown by link only: never indexed.
+/jumpstart/demo/*
+  X-Robots-Tag: noindex, nofollow
