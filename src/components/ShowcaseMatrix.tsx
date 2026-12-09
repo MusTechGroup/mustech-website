@@ -424,7 +424,7 @@ export default function ShowcaseMatrix() {
                   />
                 </div>
                 <p className="font-['Bricolage_Grotesque',sans-serif] text-xs sm:text-sm text-[#814038] mt-1.5 font-bold tracking-tight">
-                  Telegram Pre-Orders &amp; PayNow OS
+                  Web Pre-Orders &amp; PayNow OS
                 </p>
               </div>
 

@@ -25,7 +25,9 @@
 - **Walkthrough:** https://www.mustechgroup.com/portfolio#jenazah-deep-dive
 
 ### 3. TaraBase (Pre-Orders for Home-Based Businesses)
-- **Summary:** Gives home-based businesses in Singapore their own Telegram shop, with daily order limits, PayNow payments straight to the seller's bank, and automatic receipt checks. Zero commission.
+- **Summary:** Gives home-based businesses in Singapore their own web shop at tarabase.co/shop/<slug>. Buyers tap the link in an Instagram or TikTok bio and order straight in their browser, with no app to download. Payment goes by PayNow directly to the seller, with no gateway cut and no payout delay. Buyers upload their transfer screenshot on the page, and Amanah AI checks the amount, payee, and uniqueness in about three seconds before revealing the collection address. Buyers can add pick-up to their phone calendar in one tap, follow a live order-status page, and see their order remembered on the shop page.
+- **For Sellers:** Service-day capacity limits, a same-day order toggle (off by default), a Production Schedule, and TaraBase Live, a PayNow counter for pop-ups and bazaars.
+- **Plans:** Free gives a public bio-link shop page and menu. Premium (S$35/month flat, 0% commission) adds full web ordering, PayNow QR, and Amanah receipt checks on the same URL.
 - **Website:** https://tarabase.co
 - **Privacy Policy:** https://tarabase.co/privacy
 - **Walkthrough:** https://www.mustechgroup.com/portfolio#tarabase-deep-dive

@@ -242,7 +242,7 @@ export default function Portfolio() {
                       Zero-Commission Pre-Orders for Home Businesses
                     </h3>
                     <p className="text-[var(--color-primary-dark)]/80 leading-relaxed text-sm sm:text-base">
-                      Gives home-based businesses their own Telegram shop, with daily order limits, PayNow straight to the seller&apos;s bank, and automatic receipt checks.
+                      Gives home-based businesses their own web shop that buyers open from an Instagram or TikTok bio, with service-day limits, PayNow straight to the seller, and Amanah AI receipt checks. Zero commission.
                     </p>
                   </div>
                 </div>

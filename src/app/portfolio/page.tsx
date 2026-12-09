@@ -76,7 +76,7 @@ const portfolioSchema = {
         position: 3,
         name: "TaraBase",
         url: "https://tarabase.co",
-        description: "Telegram pre-orders and PayNow payments for home-based businesses in Singapore.",
+        description: "Web storefront pre-orders and direct PayNow payments for home-based businesses in Singapore.",
       },
       {
         "@type": "Course",
@@ -212,7 +212,7 @@ export default function PortfolioPage() {
                       <span className="font-brand text-xl font-bold text-[#814038]">TaraBase</span>
                     </div>
                     <p className="text-xs text-[var(--color-primary-dark)]/75 leading-relaxed">
-                      Zero-commission pre-orders and a PayNow counter for home-based businesses.
+                      A zero-commission web shop, direct PayNow ordering, and a stall counter for home-based businesses.
                     </p>
                   </div>
                   <div className="pt-3 mt-3 border-t border-black/10 flex items-center justify-between text-xs font-semibold text-[#814038]">
@@ -602,25 +602,25 @@ export default function PortfolioPage() {
                         Zero-Commission Pre-Orders for Home-Based Businesses
                       </h2>
                       <p className="text-sm sm:text-base text-[var(--color-primary-dark)]/80 leading-relaxed mb-6">
-                        Replaces chaotic DM threads and manual spreadsheet tallies. Home-based businesses configure their service days and batch caps once; buyers order via Telegram and pay directly via PayNow QR.
+                        Replaces chaotic DM threads and manual spreadsheet tallies. Buyers tap the shop link in an Instagram or TikTok bio and order straight in their browser, with no app to download. They pay the seller directly by PayNow, upload their transfer screenshot on the page, and Amanah AI checks the amount, payee, and uniqueness in about three seconds before revealing the collection address.
                       </p>
 
                       <dl className="grid grid-cols-2 gap-4 py-5 border-y border-black/10 text-xs">
                         <div>
                           <dt className="text-[var(--color-primary-dark)]/55">Order Channel</dt>
-                          <dd className="font-semibold text-[var(--color-primary-dark)] mt-0.5">Dedicated Telegram Bot</dd>
+                          <dd className="font-semibold text-[var(--color-primary-dark)] mt-0.5">Web Shop at tarabase.co/shop</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--color-primary-dark)]/55">Settlement</dt>
                           <dd className="font-semibold text-[var(--color-primary-dark)] mt-0.5">Direct PayNow (0% Cut)</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--color-primary-dark)]/55">Order Limits</dt>
-                          <dd className="font-semibold text-[var(--color-primary-dark)] mt-0.5">Never Oversold</dd>
+                          <dt className="text-[var(--color-primary-dark)]/55">Receipt Checks</dt>
+                          <dd className="font-semibold text-[var(--color-primary-dark)] mt-0.5">Amanah AI in ~3 Seconds</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--color-primary-dark)]/55">Pop-Up Mode</dt>
-                          <dd className="font-semibold text-[#814038] mt-0.5">Offline-Ready Stall Counter</dd>
+                          <dd className="font-semibold text-[#814038] mt-0.5">TaraBase Live Counter</dd>
                         </div>
                       </dl>
                     </div>
@@ -664,7 +664,7 @@ export default function PortfolioPage() {
                         <source src="/tarabase/mustech_tarabase_preview.mp4" type="video/mp4" />
                         <Image
                           src="/tarabase/mustech_tarabase_preview.gif"
-                          alt="Animated walkthrough of the TaraBase demo kitchen showing Kitchen Overview, Service Days, the buyer Telegram storefront, and the Production Schedule"
+                          alt="Animated walkthrough of the TaraBase demo kitchen showing Kitchen Overview, Service Days, the buyer storefront, and the Production Schedule"
                           fill
                           sizes="(max-width: 1024px) 100vw, 800px"
                           className="object-cover"
@@ -686,7 +686,7 @@ export default function PortfolioPage() {
                             </h3>
                           </div>
                           <p className="text-sm text-[var(--color-primary-dark)]/75 leading-relaxed">
-                            Service days cap orders automatically. Production schedule shows live PayNow-verified settlement badges.
+                            Service-day capacity limits stop overselling, and same-day orders stay off unless you switch them on. The Production Schedule shows verified PayNow badges.
                           </p>
                         </div>
                         <ZoomableShot
@@ -698,7 +698,7 @@ export default function PortfolioPage() {
                         />
                       </div>
 
-                      {/* Module 2: Buyer Telegram Storefront */}
+                      {/* Module 2: Buyer Web Storefront */}
                       <div className="border border-black/10 bg-[#FAF8F5] p-5 flex flex-col justify-between w-[78vw] max-w-[280px] sm:w-auto sm:max-w-none shrink-0 snap-start sm:shrink">
                         <div className="pb-4 mb-4 border-b border-black/10 min-h-0 sm:min-h-[6.5rem]">
                           <div className="flex items-baseline gap-2.5 mb-1.5">
@@ -706,11 +706,11 @@ export default function PortfolioPage() {
                               02
                             </span>
                             <h3 className="font-brand text-lg font-bold text-[var(--color-primary-dark)] leading-snug">
-                              Telegram Storefront
+                              Web Storefront
                             </h3>
                           </div>
                           <p className="text-sm text-[var(--color-primary-dark)]/75 leading-relaxed">
-                            Buyers pick a service day and collection window directly inside Telegram without downloading an app.
+                            Buyers pick a service day in the browser, add pick-up to their calendar in one tap, and follow a live order-status page.
                           </p>
                         </div>
                         <ZoomableShot

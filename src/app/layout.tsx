@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     "MusTech Jumpstart",
     "AI Course for Founders",
     "Singapore Bereavement Directory",
-    "Home-Based Business Telegram Shop",
+    "Home-Based Business Web Shop",
     "Singapore Tech Company",
     "Ethical Technology",
     "Islamic Tech Ecosystem",
@@ -138,7 +138,7 @@ const corporationSchema = [
         "@type": "Organization",
         name: "TaraBase",
         url: "https://tarabase.co",
-        description: "Telegram pre-orders and PayNow payments for home-based businesses in Singapore.",
+        description: "Web storefront pre-orders and direct PayNow payments for home-based businesses in Singapore.",
       },
       {
         "@type": "SoftwareApplication",
